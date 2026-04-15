@@ -76,13 +76,15 @@ When('I search for {string} in the files table') do |term|
 end
 
 Then('I should see {string} in the results') do |text|
-  within('#files-table') do
+  table_id = page.has_css?('#files-table') ? '#files-table' : '#members-table'
+  within(table_id) do
     expect(page).to have_content(text)
   end
 end
 
 Then('I should not see {string} in the results') do |text|
-  within('#files-table tbody') do
+  table_id = page.has_css?('#files-table') ? '#files-table' : '#members-table'
+  within("#{table_id} tbody") do
     expect(page).to have_no_content(text)
   end
 end

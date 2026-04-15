@@ -151,18 +151,18 @@
 
 ### 1.6 Data Tab
 
-- [ ] Paginated members table (Pagy) — columns: Member ID, First Name, Last Name, Date of Birth, Gender, Phone, Address, Date Loaded
-- [ ] Address column formatted as: `Address 1 Address 2, City, ST xxxxx`
-- [ ] Search filters for: Member ID, First Name, Last Name (text inputs above table, filter via Turbo Frames)
-- [ ] Member Detail modal (Turbo Frame or Stimulus):
-  - [ ] Three tabs inside modal: **Member Info**, **Conditions**, **Medications**
-  - [ ] Member Info tab: all member fields displayed
-  - [ ] Conditions tab: read-only table (Diagnosis, Code, Active), or "No conditions found"
-  - [ ] Medications tab: read-only table (Medication, Code, Dosage, Route, Frequency), or "No medications found"
-  - [ ] Tab switching within modal (Stimulus or Turbo Frames)
-  - [ ] Close button
-- [ ] RSpec request specs for data controller actions
-- [ ] Cucumber features: members table display, address formatting, search by Member ID/name, member detail modal with conditions and medications
+- [x] Paginated members table (Pagy) — columns: Member ID, First Name, Last Name, Date of Birth, Gender, Phone, Address, Date Loaded
+- [x] Address column formatted as: `Address 1 Address 2, City, ST xxxxx`
+- [x] Search filters for: Member ID, First Name, Last Name (text inputs above table, filter via Turbo Frames)
+- [x] Member Detail modal (Turbo Frame + Stimulus):
+  - [x] Three tabs inside modal: **Member Info**, **Conditions**, **Medications**
+  - [x] Member Info tab: all member fields displayed
+  - [x] Conditions tab: read-only table (Diagnosis, Code, Active), or "No conditions found"
+  - [x] Medications tab: read-only table (Medication, Code, Dosage, Route, Frequency), or "No medications found"
+  - [x] Tab switching within modal (Stimulus modal-tabs controller)
+  - [x] Close button
+- [x] RSpec request specs for data controller actions
+- [x] Cucumber features: members table display, address formatting, search by Member ID/name, member detail modal with conditions and medications
 
 ### 1.7 Dummy Data Generator
 

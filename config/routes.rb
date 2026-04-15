@@ -14,7 +14,7 @@ Rails.application.routes.draw do
   mount Sidekiq::Web => '/sidekiq' # TODO: add auth constraint in Phase 2
 
   resources :files, only: %i[index create]
-  resources :data, only: [:index]
+  resources :data, only: %i[index show]
 
   root 'files#index'
 end
