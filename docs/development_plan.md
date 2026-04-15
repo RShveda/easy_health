@@ -166,13 +166,13 @@
 
 ### 1.7 Dummy Data Generator
 
-- [ ] `lib/tasks/generate_data.rake` — generates CSV files with realistic varied data
-  - [ ] Members: varied names, addresses across multiple states, DOBs, genders, phone numbers
-  - [ ] Conditions: realistic ICD-10 codes and diagnoses mapped to members
-  - [ ] Medications: realistic NDC codes, medications, dosages, routes, frequencies
-- [ ] Outputs to `tmp/sample_data/` directory
-- [ ] `make generate_data` wired up
-- [ ] Configurable record count (default: 100 members, ~200 conditions, ~300 medications)
+- [x] `lib/tasks/generate_data.rake` — generates CSV files with realistic varied data
+  - [x] Members: varied names, addresses across multiple states, DOBs, genders, phone numbers
+  - [x] Conditions: realistic ICD-10 codes and diagnoses mapped to members
+  - [x] Medications: realistic NDC codes, medications, dosages, routes, frequencies
+- [x] Outputs to `tmp/sample_data/` directory
+- [x] `make generate_data` wired up
+- [x] Configurable record count (default: 100 members, ~200 conditions, ~300 medications)
 
 ### 1.8 Integration & Smoke Test
 
