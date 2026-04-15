@@ -1,4 +1,4 @@
-.PHONY: setup up down console test spec features lint lint-fix generate_data db-reset sh logs
+.PHONY: setup up down console test spec features lint lint-fix generate_data db-reset db-clean sh logs
 
 setup:
 	docker compose build
@@ -34,6 +34,9 @@ generate_data:
 
 db-reset:
 	docker compose exec web bin/rails db:drop db:create db:migrate
+
+db-clean:
+	docker compose exec web bin/rails runner "ImportError.delete_all; Condition.delete_all; Medication.delete_all; Member.delete_all; UploadedFile.delete_all"
 
 sh:
 	docker compose exec web bash
