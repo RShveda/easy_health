@@ -29,14 +29,14 @@ end
 When('I filter by gender {string}') do |gender|
   within('#members-filter-form') do
     select gender == 'M' ? 'Male' : 'Female', from: 'filter-gender'
-    click_button 'Search'
+    click_button 'Apply'
   end
 end
 
 When('I filter by state {string}') do |state|
   within('#members-filter-form') do
     fill_in 'filter-state', with: state
-    click_button 'Search'
+    click_button 'Apply'
   end
 end
 
@@ -44,14 +44,14 @@ When('I filter by date of birth from {string} to {string}') do |from, to|
   within('#members-filter-form') do
     fill_in 'filter-dob-from', with: from
     fill_in 'filter-dob-to', with: to
-    click_button 'Search'
+    click_button 'Apply'
   end
 end
 
 When('I filter by phone {string}') do |phone|
   within('#members-filter-form') do
     fill_in 'filter-phone', with: phone
-    click_button 'Search'
+    click_button 'Apply'
   end
 end
 
@@ -59,6 +59,6 @@ When('I filter by date loaded from {string} to {string}') do |from, to|
   within('#members-filter-form') do
     fill_in 'filter-loaded-from', with: from
     fill_in 'filter-loaded-to', with: to
-    click_button 'Search'
+    click_button 'Apply'
   end
 end

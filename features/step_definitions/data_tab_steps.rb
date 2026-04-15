@@ -54,6 +54,6 @@ end
 When('I search for {string} in the members table') do |term|
   within('#members-table') do
     fill_in 'search', with: term
-    click_button 'Search'
+    click_button 'Apply'
   end
 end
