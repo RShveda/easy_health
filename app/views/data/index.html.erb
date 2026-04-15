@@ -9,7 +9,7 @@
       <%= form_with url: data_path, method: :get, data: { turbo_frame: 'members_table' },
           class: 'flex items-center gap-2' do |f| %>
         <%= f.text_field :search, value: params[:search], placeholder: 'Search by ID, first or last name...',
-            class: 'block w-80 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            class: 'block w-80 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-2 px-3',
             id: 'members-search' %>
         <%= f.submit 'Search',
             class: 'inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 cursor-pointer' %>
@@ -73,7 +73,8 @@
 
   <dialog id="member-detail-dialog" data-modal-target="dialog"
           data-action="click->modal#closeOnBackdrop"
-          class="rounded-lg shadow-xl p-0 w-full max-w-3xl backdrop:bg-gray-900/50">
+          class="rounded-lg shadow-xl p-0 w-full max-w-3xl backdrop:bg-gray-900/50"
+          style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);">
     <%= turbo_frame_tag 'member_detail_content' do %>
       <div class="p-6 text-center text-gray-500">Loading...</div>
     <% end %>

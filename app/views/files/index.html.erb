@@ -43,7 +43,7 @@
           <label class="block text-sm font-medium text-gray-700 mb-1">File Type</label>
           <%= f.select :file_type, %w[Members Conditions Medications],
               { prompt: 'Select type...' },
-              class: 'block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+              class: 'block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-2 px-3',
               id: 'file_type' %>
         </div>
         <div>
@@ -66,7 +66,7 @@
       <%= form_with url: files_path, method: :get, data: { turbo_frame: 'files_table' },
           class: 'flex items-center gap-2' do |f| %>
         <%= f.text_field :search, value: params[:search], placeholder: 'Search files...',
-            class: 'block w-64 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            class: 'block w-64 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-2 px-3',
             id: 'files-search' %>
         <%= f.submit 'Search',
             class: 'inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 cursor-pointer' %>

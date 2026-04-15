@@ -3,21 +3,22 @@
   <div class="flex items-center justify-between mb-4">
     <h3 class="text-lg font-semibold text-gray-900">Member Detail — <%= @member.member_id %></h3>
     <button type="button" data-action="modal#close" id="close-modal-btn"
-            class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            class="text-gray-400 hover:text-gray-600 text-2xl leading-none cursor-pointer"
+            title="Close">&times;</button>
   </div>
 
   <nav class="flex space-x-4 border-b border-gray-200 mb-4" aria-label="Modal tabs">
     <button type="button" data-modal-tabs-target="tab" data-action="modal-tabs#select"
             data-panel="panel-member-info"
-            class="modal-tab border-b-2 border-blue-500 text-blue-600 py-2 px-3 text-sm font-medium"
+            class="modal-tab border-b-2 border-blue-500 text-blue-600 py-2 px-3 text-sm font-medium cursor-pointer"
             aria-selected="true">Member Info</button>
     <button type="button" data-modal-tabs-target="tab" data-action="modal-tabs#select"
             data-panel="panel-conditions"
-            class="modal-tab border-b-2 border-transparent text-gray-500 py-2 px-3 text-sm font-medium"
+            class="modal-tab border-b-2 border-transparent text-gray-500 py-2 px-3 text-sm font-medium cursor-pointer"
             aria-selected="false">Conditions</button>
     <button type="button" data-modal-tabs-target="tab" data-action="modal-tabs#select"
             data-panel="panel-medications"
-            class="modal-tab border-b-2 border-transparent text-gray-500 py-2 px-3 text-sm font-medium"
+            class="modal-tab border-b-2 border-transparent text-gray-500 py-2 px-3 text-sm font-medium cursor-pointer"
             aria-selected="false">Medications</button>
   </nav>
 
