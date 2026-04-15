@@ -112,7 +112,7 @@
   - [x] Returns a result object with: success/failure, rows_imported, rows_rejected, row_errors
 - [x] **Row error handling (Phase 1 vs Phase 2):**
   - [x] Phase 1: errors returned in result object, displayed in flash/summary on the UI ("Imported 95 of 100 rows. 5 rows rejected." + list of row numbers and reasons). Not persisted to DB.
-  - [ ] Phase 2: errors persisted to `ImportError` model for permanent storage and display on Files tab.
+  - [x] Phase 2: errors persisted to `ImportError` model for permanent storage and display on Files tab.
 - [x] **Conditions/Medications referential integrity:**
   - [x] CSV `Member ID` is resolved to internal `members.id` via `Member.find_by(member_id: value)`
   - [x] If member not found → row rejected with error "Member ID XYZ99999 does not exist"
@@ -211,18 +211,18 @@
 
 ### 2.4 Row-Level Error Log (Extra Credit)
 
-- [ ] `ImportError` model — uploaded_file_id, row_number, field_name, error_message
-- [ ] `CsvImportService` persists row errors to DB (already collects them in Phase 1)
-- [ ] UI: expandable error log per file on Files tab — shows row number, field, message
+- [x] `ImportError` model — uploaded_file_id, row_number, field_name, error_message
+- [x] `CsvImportService` persists row errors to DB (already collects them in Phase 1)
+- [x] UI: expandable error log per file on Files tab — shows row number, field, message
 
 ### 2.5 Additional Search Filters (Data Tab)
 
-- [ ] Filter by Gender (dropdown: M/F/U/All)
-- [ ] Filter by Date of Birth (date range picker)
-- [ ] Filter by Phone
-- [ ] Filter by State
-- [ ] Filter by Date Loaded (date range)
-- [ ] Combine multiple filters
+- [x] Filter by Gender (dropdown: M/F/U/All)
+- [x] Filter by Date of Birth (date range picker)
+- [x] Filter by Phone
+- [x] Filter by State
+- [x] Filter by Date Loaded (date range)
+- [x] Combine multiple filters
 
 ### 2.6 Inline Editing (Extra Credit)
 

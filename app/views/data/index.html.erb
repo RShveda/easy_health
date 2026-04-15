@@ -4,15 +4,69 @@
 
   <div id="members-table" class="bg-white rounded-lg shadow">
     <%= turbo_frame_tag 'members_table' do %>
-    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-      <h3 class="text-lg font-medium text-gray-900">Members</h3>
+    <div class="px-6 py-4 border-b border-gray-200">
       <%= form_with url: data_path, method: :get, data: { turbo_frame: 'members_table' },
-          class: 'flex items-center gap-2' do |f| %>
-        <%= f.text_field :search, value: params[:search], placeholder: 'Search by ID, first or last name...',
-            class: 'block w-80 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-2 px-3',
-            id: 'members-search' %>
-        <%= f.submit 'Search',
-            class: 'inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 cursor-pointer' %>
+          id: 'members-filter-form' do |f| %>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-medium text-gray-900">Members</h3>
+          <div class="flex items-center gap-2">
+            <%= f.text_field :search, value: params[:search], placeholder: 'Search by ID, first or last name...',
+                class: 'block w-80 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-2 px-3',
+                id: 'members-search' %>
+            <%= f.submit 'Search',
+                class: 'inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 cursor-pointer' %>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-end gap-3" id="member-filters">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Gender</label>
+            <%= f.select :gender, [%w[Male M], %w[Female F], %w[Unknown U]],
+                { prompt: 'All', selected: params[:gender] },
+                class: 'block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5 px-2',
+                id: 'filter-gender' %>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">State</label>
+            <%= f.text_field :state, value: params[:state], placeholder: 'e.g. IL',
+                class: 'block w-20 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5 px-2',
+                id: 'filter-state', maxlength: 2 %>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Phone</label>
+            <%= f.text_field :phone, value: params[:phone], placeholder: 'e.g. 555',
+                class: 'block w-32 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5 px-2',
+                id: 'filter-phone' %>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">DOB From</label>
+            <%= f.date_field :dob_from, value: params[:dob_from],
+                class: 'block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5 px-2',
+                id: 'filter-dob-from' %>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">DOB To</label>
+            <%= f.date_field :dob_to, value: params[:dob_to],
+                class: 'block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5 px-2',
+                id: 'filter-dob-to' %>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Loaded From</label>
+            <%= f.date_field :loaded_from, value: params[:loaded_from],
+                class: 'block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5 px-2',
+                id: 'filter-loaded-from' %>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">Loaded To</label>
+            <%= f.date_field :loaded_to, value: params[:loaded_to],
+                class: 'block rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5 px-2',
+                id: 'filter-loaded-to' %>
+          </div>
+          <div>
+            <%= link_to 'Clear', data_path,
+                class: 'inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-800 cursor-pointer',
+                data: { turbo_frame: 'members_table' } %>
+          </div>
+        </div>
       <% end %>
     </div>
 

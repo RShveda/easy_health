@@ -3,6 +3,10 @@ require 'rails_helper'
 RSpec.describe UploadedFile do
   subject(:uploaded_file) { build(:uploaded_file) }
 
+  describe 'associations' do
+    it { is_expected.to have_many(:import_errors).dependent(:destroy) }
+  end
+
   describe 'validations' do
     it { is_expected.to be_valid }
     it { is_expected.to validate_presence_of(:file_name) }

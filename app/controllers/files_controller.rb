@@ -4,7 +4,7 @@ class FilesController < ApplicationController
   def index
     @active_tab = 'files'
     scope = UploadedFileQuery.new(params:).call
-    @pagy, @uploaded_files = pagy(scope, limit: 25)
+    @pagy, @uploaded_files = pagy(scope.includes(:import_errors), limit: 25)
   end
 
   def create
@@ -34,7 +34,7 @@ class FilesController < ApplicationController
 
   def load_index_and_render
     scope = UploadedFileQuery.new(params:).call
-    @pagy, @uploaded_files = pagy(scope, limit: 25)
+    @pagy, @uploaded_files = pagy(scope.includes(:import_errors), limit: 25)
     render :index
   end
 

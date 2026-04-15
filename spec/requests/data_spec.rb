@@ -57,6 +57,38 @@ RSpec.describe 'Data' do
       get data_path
       expect(response.body).to include('No members found')
     end
+
+    it 'filters by gender' do
+      create(:member, :male, member_id: 'MBR00001', first_name: 'John')
+      create(:member, member_id: 'MBR00002', first_name: 'Jane', gender: 'F')
+      get data_path, params: { gender: 'M' }
+      expect(response.body).to include('John')
+      expect(response.body).not_to include('Jane')
+    end
+
+    it 'filters by state' do
+      create(:member, member_id: 'MBR00001', state: 'IL')
+      create(:member, member_id: 'MBR00002', state: 'CO')
+      get data_path, params: { state: 'IL' }
+      expect(response.body).to include('MBR00001')
+      expect(response.body).not_to include('MBR00002')
+    end
+
+    it 'filters by phone' do
+      create(:member, member_id: 'MBR00001', phone: '555-111-2222')
+      create(:member, member_id: 'MBR00002', phone: '555-999-8888')
+      get data_path, params: { phone: '111' }
+      expect(response.body).to include('MBR00001')
+      expect(response.body).not_to include('MBR00002')
+    end
+
+    it 'filters by date of birth range' do
+      create(:member, member_id: 'MBR00001', date_of_birth: Date.new(1980, 1, 15))
+      create(:member, member_id: 'MBR00002', date_of_birth: Date.new(2000, 6, 20))
+      get data_path, params: { dob_from: '1975-01-01', dob_to: '1990-12-31' }
+      expect(response.body).to include('MBR00001')
+      expect(response.body).not_to include('MBR00002')
+    end
   end
 
   describe 'GET /data/:id' do

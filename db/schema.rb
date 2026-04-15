@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_15_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_15_204129) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -23,6 +23,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_15_000001) do
     t.bigint "member_id", null: false
     t.datetime "updated_at", null: false
     t.index ["member_id"], name: "index_conditions_on_member_id"
+  end
+
+  create_table "import_errors", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "error_message", null: false
+    t.string "field_name", null: false
+    t.integer "row_number", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "uploaded_file_id", null: false
+    t.index ["uploaded_file_id"], name: "index_import_errors_on_uploaded_file_id"
   end
 
   create_table "medications", force: :cascade do |t|
@@ -72,5 +82,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_15_000001) do
   end
 
   add_foreign_key "conditions", "members"
+  add_foreign_key "import_errors", "uploaded_files"
   add_foreign_key "medications", "members"
 end

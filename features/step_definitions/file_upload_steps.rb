@@ -33,14 +33,18 @@ Then('the uploaded files table should show {string} with status {string}') do |f
 end
 
 Then('I should see a list of rejected rows with row numbers and reasons') do
-  find('details summary').click
-  expect(page).to have_css('#rejected-rows li', minimum: 1)
+  within('#file-upload-form') do
+    find('details summary').click
+    expect(page).to have_css('#rejected-rows li', minimum: 1)
+  end
 end
 
 Then('the rejected rows should include the non-existent Member ID') do
-  find('details summary').click
-  within('#rejected-rows') do
-    expect(page).to have_content('does not exist')
+  within('#file-upload-form') do
+    find('details summary').click
+    within('#rejected-rows') do
+      expect(page).to have_content('does not exist')
+    end
   end
 end
 

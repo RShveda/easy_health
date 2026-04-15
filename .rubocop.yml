@@ -30,6 +30,13 @@ Metrics/BlockLength:
     - "config/**/*"
     - "db/**/*"
 
+Metrics/ClassLength:
+  CountAsOne:
+    - array
+    - hash
+    - heredoc
+    - method_call
+
 Metrics/AbcSize:
   Exclude:
     - "db/migrate/**/*"

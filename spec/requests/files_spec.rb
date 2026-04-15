@@ -91,5 +91,25 @@ RSpec.describe 'Files' do
       post files_path, params: { file: valid_csv }
       expect(response.body).to include('Please select a file type and choose a file')
     end
+
+    it 'persists import errors for rejected rows' do
+      csv = fixture_file_upload('mixed_valid_invalid_members.csv', 'text/csv')
+      post files_path, params: { file: csv, file_type: 'Members' }
+      uploaded_file = UploadedFile.last
+      expect(uploaded_file.import_errors.count).to be >= 1
+    end
+
+    it 'sets status to partial when some rows are rejected' do
+      csv = fixture_file_upload('mixed_valid_invalid_members.csv', 'text/csv')
+      post files_path, params: { file: csv, file_type: 'Members' }
+      expect(UploadedFile.last.status).to eq('partial')
+    end
+
+    it 'displays error count in files table' do
+      csv = fixture_file_upload('mixed_valid_invalid_members.csv', 'text/csv')
+      post files_path, params: { file: csv, file_type: 'Members' }
+      get files_path
+      expect(response.body).to match(/\d+ errors?/)
+    end
   end
 end
