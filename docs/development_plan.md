@@ -127,11 +127,11 @@
 
 ### 1.4 UI Layout & Navigation
 
-- [ ] Application layout with two tabs: "Files" and "Data"
-- [ ] Tab switching via Turbo Frames (no full page reload)
-- [ ] Root route points to Files tab
-- [ ] Basic styling with Tailwind CSS
-- [ ] Cucumber feature: visit app, see two tabs, click between them
+- [x] Application layout with two tabs: "Files" and "Data"
+- [x] Tab switching via Turbo Frames (no full page reload)
+- [x] Root route points to Files tab
+- [x] Basic styling with Tailwind CSS
+- [x] Cucumber feature: visit app, see two tabs, click between them
 
 ### 1.5 Files Tab
 

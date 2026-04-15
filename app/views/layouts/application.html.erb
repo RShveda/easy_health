@@ -11,9 +11,6 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
@@ -23,9 +20,32 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
-      <%= yield %>
+  <body class="bg-gray-50 min-h-screen">
+    <header class="bg-white shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <h1 class="text-xl font-bold text-gray-900">EasyHealth</h1>
+        </div>
+        <nav class="flex space-x-8 -mb-px" aria-label="Tabs"
+             data-controller="tabs"
+             data-tabs-active-class="border-blue-500 text-blue-600"
+             data-tabs-inactive-class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700">
+          <%= link_to 'Files', files_path,
+              class: "tab-link whitespace-nowrap border-b-2 py-3 px-1 text-sm font-medium #{@active_tab == 'files' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}",
+              data: { turbo_frame: 'tab_content', turbo_action: 'advance', tabs_target: 'tab', action: 'click->tabs#select' },
+              aria: { current: @active_tab == 'files' ? 'page' : nil } %>
+          <%= link_to 'Data', data_path,
+              class: "tab-link whitespace-nowrap border-b-2 py-3 px-1 text-sm font-medium #{@active_tab == 'data' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}",
+              data: { turbo_frame: 'tab_content', turbo_action: 'advance', tabs_target: 'tab', action: 'click->tabs#select' },
+              aria: { current: @active_tab == 'data' ? 'page' : nil } %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <%= turbo_frame_tag 'tab_content' do %>
+        <%= yield %>
+      <% end %>
     </main>
   </body>
 </html>
