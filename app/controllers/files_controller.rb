@@ -1,6 +1,9 @@
 class FilesController < ApplicationController
   include Pagy::Backend
 
+  ALLOWED_FILE_TYPES = %w[members conditions medications].freeze
+  MAX_FILE_SIZE = 50.megabytes
+
   def index
     @active_tab = 'files'
     scope = UploadedFileQuery.new(params:).call
@@ -24,7 +27,15 @@ class FilesController < ApplicationController
   end
 
   def import_csv
-    CsvImportService.new(params[:file], params[:file_type].downcase).call
+    file_type = params[:file_type].downcase
+    return file_error('Invalid file type') unless ALLOWED_FILE_TYPES.include?(file_type)
+    return file_error('File too large (max 50 MB)') if params[:file].size > MAX_FILE_SIZE
+
+    CsvImportService.new(params[:file], file_type).call
+  end
+
+  def file_error(message)
+    CsvImportResult.new.tap { |r| r.add_file_error(message) }
   end
 
   def missing_params_error

@@ -11,7 +11,14 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  mount Sidekiq::Web => '/sidekiq' # TODO: add auth constraint in Phase 2
+  # Protect Sidekiq dashboard with basic auth in non-development environments
+  unless Rails.env.development?
+    Sidekiq::Web.use(Rack::Auth::Basic) do |user, password|
+      ActiveSupport::SecurityUtils.secure_compare(user, ENV.fetch('SIDEKIQ_USERNAME', 'admin')) &
+        ActiveSupport::SecurityUtils.secure_compare(password, ENV.fetch('SIDEKIQ_PASSWORD', 'password'))
+    end
+  end
+  mount Sidekiq::Web => '/sidekiq'
 
   resources :files, only: %i[index create]
   resources :data, only: %i[index show]

@@ -57,8 +57,11 @@ class MemberSearchQuery
   def filter_date_loaded_range(scope)
     scope = scope.where(members: { created_at: @params[:loaded_from].. }) if @params[:loaded_from].present?
     if @params[:loaded_to].present?
-      scope = scope.where(members: { created_at: ..(Date.parse(@params[:loaded_to]) + 1.day) })
+      loaded_to = Date.parse(@params[:loaded_to]) + 1.day
+      scope = scope.where(members: { created_at: ..loaded_to })
     end
+    scope
+  rescue Date::Error
     scope
   end
 end
