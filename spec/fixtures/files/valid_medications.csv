@@ -1,0 +1,4 @@
+Member ID,Medication,Code,Dosage,Route,Frequency
+MBR00001,Metformin,0378-1805-01,500mg,Oral,Twice daily
+MBR00001,Lisinopril,0071-3770-23,10mg,Oral,Once daily
+MBR00002,Albuterol,0487-0101-01,90mcg,Inhalation,As needed

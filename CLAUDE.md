@@ -45,6 +45,7 @@ EasyHealth is a Rails 8 application for uploading and managing healthcare CSV da
 ## Workflow
 
 - Commit after completing each plan sub-item (e.g., 1.2, 1.3, 1.4). Do not batch multiple sub-items into a single commit.
+- After each commit, update `docs/development_plan.md` to mark completed items with `[x]`.
 
 ## Conventions
 

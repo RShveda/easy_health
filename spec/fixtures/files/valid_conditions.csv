@@ -1,0 +1,4 @@
+Member ID,Diagnosis,Code,Active
+MBR00001,Type 2 Diabetes Mellitus,E11.9,true
+MBR00001,Essential Hypertension,I10,yes
+MBR00002,Asthma,J45.20,false

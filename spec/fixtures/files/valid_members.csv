@@ -1,0 +1,4 @@
+Member ID,First Name,Last Name,Date of Birth,Gender,Language,Phone,Address 1,Address 2,City,State,Zip,Email
+MBR00001,Jane,Doe,01/15/1990,F,English,555-123-4567,123 Main St,Apt 4B,Springfield,IL,62701,jane.doe@example.com
+MBR00002,John,Smith,03/22/1985,M,Spanish,555-987-6543,456 Oak Ave,,Chicago,IL,60601,john.smith@example.com
+MBR00003,Alice,Johnson,12/01/2000,F,,555-111-2222,789 Pine Rd,,Austin,TX,73301,

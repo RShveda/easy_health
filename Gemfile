@@ -43,6 +43,9 @@ gem 'sidekiq', '~> 8.1'
 # Pagination
 gem 'pagy', '~> 9.3'
 
+# CSV parsing (removed from Ruby default gems in 3.4)
+gem 'csv'
+
 # Validation
 gem 'dry-types', '~> 1.7'
 gem 'dry-validation', '~> 1.11'

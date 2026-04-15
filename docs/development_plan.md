@@ -84,46 +84,46 @@
 
 ### 1.1 Database Schema & Migrations
 
-- [ ] `Member` model — member_id, first_name, last_name, date_of_birth, gender, language, phone, address_1, address_2, city, state, zip, email, timestamps
-- [ ] `Condition` model — member_id (FK), diagnosis, code, active (default: false), timestamps
-- [ ] `Medication` model — member_id (FK), medication, code, dosage, route, frequency, timestamps
-- [ ] `UploadedFile` model — file_name, file_type (enum: members/conditions/medications), status (enum: pending/processing/complete/partial/failed), total_rows, last_processed_row, error_message, uploaded_at, timestamps
-- [ ] Enable `pg_trgm` PostgreSQL extension
-- [ ] Add database indexes: Member.member_id (unique B-tree), Member.first_name and Member.last_name (GIN trigram for ILIKE search), Member [first_name, last_name, date_of_birth, gender] (composite), Condition.member_id, Medication.member_id
-- [ ] RSpec model specs for all associations and validations
-- [ ] Factories for all models
+- [x] `Member` model — member_id, first_name, last_name, date_of_birth, gender, language, phone, address_1, address_2, city, state, zip, email, timestamps
+- [x] `Condition` model — member_id (FK), diagnosis, code, active (default: false), timestamps
+- [x] `Medication` model — member_id (FK), medication, code, dosage, route, frequency, timestamps
+- [x] `UploadedFile` model — file_name, file_type (enum: members/conditions/medications), status (enum: pending/processing/complete/partial/failed), total_rows, last_processed_row, error_message, uploaded_at, timestamps
+- [x] Enable `pg_trgm` PostgreSQL extension
+- [x] Add database indexes: Member.member_id (unique B-tree), Member.first_name and Member.last_name (GIN trigram for ILIKE search), Member [first_name, last_name, date_of_birth, gender] (composite), Condition.member_id, Medication.member_id
+- [x] RSpec model specs for all associations and validations
+- [x] Factories for all models
 
 ### 1.2 Validation Contracts (dry-validation)
 
-- [ ] `MemberRowContract` — all field format rules (8-char alphanumeric ID, phone xxx-xxx-xxxx, gender M/F/U, language value set, state 2-letter, zip 5-digit, email format, DOB valid date)
-- [ ] `ConditionRowContract` — member_id, diagnosis, ICD-10 code format, active boolean
-- [ ] `MedicationRowContract` — member_id, medication, NDC code format, dosage/route/frequency optional
-- [ ] RSpec specs for each contract (valid input, each invalid field, optional fields blank)
+- [x] `MemberRowContract` — all field format rules (8-char alphanumeric ID, phone xxx-xxx-xxxx, gender M/F/U, language value set, state 2-letter, zip 5-digit, email format, DOB valid date)
+- [x] `ConditionRowContract` — member_id, diagnosis, ICD-10 code format, active boolean
+- [x] `MedicationRowContract` — member_id, medication, NDC code format, dosage/route/frequency optional
+- [x] RSpec specs for each contract (valid input, each invalid field, optional fields blank)
 
 ### 1.3 CSV Import Service
 
-- [ ] `CsvImportService` — orchestrator that takes file + file_type, returns result
-  - [ ] Validates file is CSV
-  - [ ] Validates headings match expected columns for file type
-  - [ ] Iterates rows through the appropriate validation contract
-  - [ ] **Invalid rows are skipped, valid rows continue to be processed** — a single bad row does not stop the upload
-  - [ ] Collects per-row errors (row number + field name + message) in the result object
-  - [ ] Persists valid rows to DB
-  - [ ] Returns a result object with: success/failure, rows_imported, rows_rejected, row_errors
-- [ ] **Row error handling (Phase 1 vs Phase 2):**
-  - [ ] Phase 1: errors returned in result object, displayed in flash/summary on the UI ("Imported 95 of 100 rows. 5 rows rejected." + list of row numbers and reasons). Not persisted to DB.
+- [x] `CsvImportService` — orchestrator that takes file + file_type, returns result
+  - [x] Validates file is CSV
+  - [x] Validates headings match expected columns for file type
+  - [x] Iterates rows through the appropriate validation contract
+  - [x] **Invalid rows are skipped, valid rows continue to be processed** — a single bad row does not stop the upload
+  - [x] Collects per-row errors (row number + field name + message) in the result object
+  - [x] Persists valid rows to DB
+  - [x] Returns a result object with: success/failure, rows_imported, rows_rejected, row_errors
+- [x] **Row error handling (Phase 1 vs Phase 2):**
+  - [x] Phase 1: errors returned in result object, displayed in flash/summary on the UI ("Imported 95 of 100 rows. 5 rows rejected." + list of row numbers and reasons). Not persisted to DB.
   - [ ] Phase 2: errors persisted to `ImportError` model for permanent storage and display on Files tab.
-- [ ] **Conditions/Medications referential integrity:**
-  - [ ] CSV `Member ID` is resolved to internal `members.id` via `Member.find_by(member_id: value)`
-  - [ ] If member not found → row rejected with error "Member ID XYZ99999 does not exist"
-  - [ ] Members must be uploaded before Conditions/Medications
-- [ ] **Design for Phase 2:** accepts optional `start_row` parameter (defaults to 1), processes rows via yielded block (easy to add progress callbacks later)
-- [ ] Duplicate handling within the service:
-  - [ ] Overwrite by Member ID (upsert)
-  - [ ] Overwrite by First Name + Last Name + DOB + Gender (find_or_initialize)
-  - [ ] Conditions/Medications: replace all for a given member_id on re-import
-- [ ] `UploadedFile` record created with status + row metadata
-- [ ] RSpec specs for: successful import, heading validation, required field errors, partial import (mix of valid/invalid rows), duplicate overwrite (both strategies), conditions/medications replacement, referential integrity rejection
+- [x] **Conditions/Medications referential integrity:**
+  - [x] CSV `Member ID` is resolved to internal `members.id` via `Member.find_by(member_id: value)`
+  - [x] If member not found → row rejected with error "Member ID XYZ99999 does not exist"
+  - [x] Members must be uploaded before Conditions/Medications
+- [x] **Design for Phase 2:** accepts optional `start_row` parameter (defaults to 1), processes rows via yielded block (easy to add progress callbacks later)
+- [x] Duplicate handling within the service:
+  - [x] Overwrite by Member ID (upsert)
+  - [x] Overwrite by First Name + Last Name + DOB + Gender (find_or_initialize)
+  - [x] Conditions/Medications: replace all for a given member_id on re-import
+- [x] `UploadedFile` record created with status + row metadata
+- [x] RSpec specs for: successful import, heading validation, required field errors, partial import (mix of valid/invalid rows), duplicate overwrite (both strategies), conditions/medications replacement, referential integrity rejection
 
 ### 1.4 UI Layout & Navigation
 
