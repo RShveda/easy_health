@@ -3,6 +3,7 @@
 setup:
 	docker compose build
 	docker compose run --rm web bin/rails db:create db:migrate
+	docker compose run --rm -e DATABASE_URL=postgres://postgres:postgres@db:5432/easy_health_test web bin/rails db:create db:migrate
 
 up:
 	docker compose up -d
