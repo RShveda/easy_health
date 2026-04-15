@@ -1,0 +1,245 @@
+# EasyHealth Development Plan
+
+## Phase 0 — Project Setup & Configuration
+
+**Goal:** Scaffold a Rails app in Docker with all tooling wired up. A "hello world" page loads, tests pass, linter runs, and common tasks are available via `make`.
+
+### 0.1 Rails App Scaffold
+
+- [ ] `rails new easy_health --database=postgresql --css=tailwind --skip-jbuilder --skip-mailer --skip-mailbox --skip-action-text --skip-active-storage`
+- [ ] Confirm app boots with a root route rendering a simple "EasyHealth" page
+- [ ] Add `.ruby-version` file
+
+### 0.2 Docker & docker-compose
+
+- [ ] `Dockerfile` — multi-stage (dev + prod targets)
+- [ ] `docker-compose.yml` with services:
+  - `web` — Rails app
+  - `db` — PostgreSQL
+  - `redis` — Redis (for Sidekiq + ActionCable)
+- [ ] `.dockerignore`
+- [ ] Verify `docker-compose up` boots the app and connects to Postgres
+
+### 0.3 Makefile
+
+- [ ] `make setup` — build containers, create/migrate DB, install deps
+- [ ] `make run` — `docker-compose up`
+- [ ] `make stop` — `docker-compose down`
+- [ ] `make console` — `rails console` inside container
+- [ ] `make test` — run full test suite (RSpec + Cucumber)
+- [ ] `make spec` — run RSpec only
+- [ ] `make features` — run Cucumber only
+- [ ] `make lint` — run RuboCop
+- [ ] `make lint-fix` — run RuboCop with auto-correct
+- [ ] `make generate_data` — run dummy data generator script (stub for now)
+- [ ] `make db-reset` — drop, create, migrate, seed
+- [ ] `make sh` — shell into the web container
+
+### 0.4 Git & GitHub
+
+- [ ] `git init`, initial commit
+- [ ] `.gitignore` (Rails defaults + Docker + IDE files)
+- [ ] Create GitHub repo, push
+- [ ] Branch strategy: `main` (stable) + feature branches
+
+### 0.5 RuboCop
+
+- [ ] Add gems: `rubocop`, `rubocop-rails`, `rubocop-rspec`, `rubocop-performance`
+- [ ] `.rubocop.yml` with sensible defaults (line length 120, etc.)
+- [ ] Verify `make lint` passes on fresh scaffold
+
+### 0.6 RSpec
+
+- [ ] Add gems: `rspec-rails`, `factory_bot_rails`
+- [ ] `rails generate rspec:install`
+- [ ] Add a trivial spec (e.g., root route returns 200)
+- [ ] Verify `make spec` passes
+
+### 0.7 Cucumber + Capybara
+
+- [ ] Add gems: `cucumber-rails`, `capybara`, `selenium-webdriver`
+- [ ] `rails generate cucumber:install`
+- [ ] Add a trivial feature (e.g., visit homepage, see "EasyHealth")
+- [ ] Verify `make features` passes
+
+### 0.8 Core Gems (installed but not yet configured)
+
+- [ ] `sidekiq` — added to Gemfile, mounted route, but no jobs yet
+- [ ] `pagy` — added to Gemfile, included in ApplicationController
+- [ ] `dry-validation`, `dry-types` — added to Gemfile only
+- [ ] `hotwire-rails` (turbo-rails + stimulus-rails) — ships with Rails 7.1+, verify present
+
+### 0.9 Smoke Test
+
+- [ ] `make setup && make run` → app loads at localhost:3000
+- [ ] `make test` → all specs + features green
+- [ ] `make lint` → no offenses
+- [ ] Commit: "Phase 0: Project setup with Docker, RSpec, Cucumber, RuboCop"
+
+---
+
+## Phase 1 — Core Functionality (Minimum Working Solution)
+
+**Goal:** A fully working application — user can upload CSV files, data is validated and persisted, and both tabs display data correctly. Synchronous processing (no background jobs). Architecture supports Phase 2 extensions.
+
+### 1.1 Database Schema & Migrations
+
+- [ ] `Member` model — member_id, first_name, last_name, date_of_birth, gender, language, phone, address_1, address_2, city, state, zip, email, timestamps
+- [ ] `Condition` model — member_id (FK), diagnosis, code, active (default: false), timestamps
+- [ ] `Medication` model — member_id (FK), medication, code, dosage, route, frequency, timestamps
+- [ ] `UploadedFile` model — file_name, file_type (enum: members/conditions/medications), status (enum: complete/partial/failed), total_rows, last_processed_row, uploaded_at, timestamps
+- [ ] Add database indexes: Member.member_id (unique), Member [first_name, last_name, date_of_birth, gender], Condition.member_id, Medication.member_id
+- [ ] RSpec model specs for all associations and validations
+- [ ] Factories for all models
+
+### 1.2 Validation Contracts (dry-validation)
+
+- [ ] `MemberRowContract` — all field format rules (8-char alphanumeric ID, phone xxx-xxx-xxxx, gender M/F/U, language value set, state 2-letter, zip 5-digit, email format, DOB valid date)
+- [ ] `ConditionRowContract` — member_id, diagnosis, ICD-10 code format, active boolean
+- [ ] `MedicationRowContract` — member_id, medication, NDC code format, dosage/route/frequency optional
+- [ ] RSpec specs for each contract (valid input, each invalid field, optional fields blank)
+
+### 1.3 CSV Import Service
+
+- [ ] `CsvImportService` — orchestrator that takes file + file_type, returns result
+  - [ ] Validates file is CSV
+  - [ ] Validates headings match expected columns for file type
+  - [ ] Iterates rows through the appropriate validation contract
+  - [ ] **Invalid rows are skipped, valid rows continue to be processed** — a single bad row does not stop the upload
+  - [ ] Collects per-row errors (row number + field name + message) in the result object
+  - [ ] Persists valid rows to DB
+  - [ ] Returns a result object with: success/failure, rows_imported, rows_rejected, row_errors
+- [ ] **Row error handling (Phase 1 vs Phase 2):**
+  - [ ] Phase 1: errors returned in result object, displayed in flash/summary on the UI ("Imported 95 of 100 rows. 5 rows rejected." + list of row numbers and reasons). Not persisted to DB.
+  - [ ] Phase 2: errors persisted to `ImportError` model for permanent storage and display on Files tab.
+- [ ] **Conditions/Medications referential integrity:**
+  - [ ] CSV `Member ID` is resolved to internal `members.id` via `Member.find_by(member_id: value)`
+  - [ ] If member not found → row rejected with error "Member ID XYZ99999 does not exist"
+  - [ ] Members must be uploaded before Conditions/Medications
+- [ ] **Design for Phase 2:** accepts optional `start_row` parameter (defaults to 1), processes rows via yielded block (easy to add progress callbacks later)
+- [ ] Duplicate handling within the service:
+  - [ ] Overwrite by Member ID (upsert)
+  - [ ] Overwrite by First Name + Last Name + DOB + Gender (find_or_initialize)
+  - [ ] Conditions/Medications: replace all for a given member_id on re-import
+- [ ] `UploadedFile` record created with status + row metadata
+- [ ] RSpec specs for: successful import, heading validation, required field errors, partial import (mix of valid/invalid rows), duplicate overwrite (both strategies), conditions/medications replacement, referential integrity rejection
+
+### 1.4 UI Layout & Navigation
+
+- [ ] Application layout with two tabs: "Files" and "Data"
+- [ ] Tab switching via Turbo Frames (no full page reload)
+- [ ] Root route points to Files tab
+- [ ] Basic styling with Tailwind CSS
+- [ ] Cucumber feature: visit app, see two tabs, click between them
+
+### 1.5 Files Tab
+
+- [ ] File type selector (dropdown: Members, Conditions, Medications)
+- [ ] File upload form (file input + submit)
+- [ ] Controller action: receives file, calls `CsvImportService`, renders result
+- [ ] Success flash with rows imported count ("Imported 100 of 100 rows")
+- [ ] Partial success flash with summary ("Imported 95 of 100 rows. 5 rows rejected.") + inline list of rejected rows (row number, field, reason)
+- [ ] Error display: distinct messages for file-level errors (improper format, incorrect headings) — these block the entire upload
+- [ ] Row-level errors (missing required fields, invalid format, member not found) — skip row, continue, show summary
+- [ ] Paginated table of uploaded files (Pagy) — columns: File Name, Date Loaded, Status
+- [ ] Sortable columns (File Name, Date Loaded) via Turbo Frames
+- [ ] Searchable columns (File Name, Date Loaded) via Turbo Frames
+- [ ] RSpec request specs for upload controller actions
+- [ ] Cucumber features: upload valid file, upload invalid file (format/headings/required), files table pagination/sort/search
+
+### 1.6 Data Tab
+
+- [ ] Paginated members table (Pagy) — columns: Member ID, First Name, Last Name, Date of Birth, Gender, Phone, Address, Date Loaded
+- [ ] Address column formatted as: `Address 1 Address 2, City, ST xxxxx`
+- [ ] Search filters for: Member ID, First Name, Last Name (text inputs above table, filter via Turbo Frames)
+- [ ] Member Detail modal (Turbo Frame or Stimulus):
+  - [ ] Three tabs inside modal: **Member Info**, **Conditions**, **Medications**
+  - [ ] Member Info tab: all member fields displayed
+  - [ ] Conditions tab: read-only table (Diagnosis, Code, Active), or "No conditions found"
+  - [ ] Medications tab: read-only table (Medication, Code, Dosage, Route, Frequency), or "No medications found"
+  - [ ] Tab switching within modal (Stimulus or Turbo Frames)
+  - [ ] Close button
+- [ ] RSpec request specs for data controller actions
+- [ ] Cucumber features: members table display, address formatting, search by Member ID/name, member detail modal with conditions and medications
+
+### 1.7 Dummy Data Generator
+
+- [ ] `lib/tasks/generate_data.rake` — generates CSV files with realistic varied data
+  - [ ] Members: varied names, addresses across multiple states, DOBs, genders, phone numbers
+  - [ ] Conditions: realistic ICD-10 codes and diagnoses mapped to members
+  - [ ] Medications: realistic NDC codes, medications, dosages, routes, frequencies
+- [ ] Outputs to `tmp/sample_data/` directory
+- [ ] `make generate_data` wired up
+- [ ] Configurable record count (default: 100 members, ~200 conditions, ~300 medications)
+
+### 1.8 Integration & Smoke Test
+
+- [ ] Full workflow test: generate data → upload all 3 files → verify Files tab → verify Data tab → open member detail
+- [ ] `make test` — all specs + features green
+- [ ] `make lint` — no offenses
+- [ ] Commit: "Phase 1: Core functionality — CSV upload, validation, Files tab, Data tab"
+
+---
+
+## Phase 2 — Improvements & Extra Credit
+
+**Goal:** Background processing with progress/cancel/resume, remaining search filters, UI polish, and extra credit features.
+
+### 2.1 Background Processing (Sidekiq)
+
+- [ ] `CsvImportJob` — Sidekiq job that wraps `CsvImportService`
+- [ ] Upload controller queues job instead of processing synchronously
+- [ ] Job processes rows in batches (e.g., 50 rows), updates Redis with progress after each batch
+- [ ] `UploadedFile` status transitions: pending → processing → complete/partial/failed
+
+### 2.2 Real-Time Progress (ActionCable)
+
+- [ ] `UploadProgressChannel` — broadcasts progress updates to the browser
+- [ ] Stimulus controller for progress bar UI (percentage, rows processed / total)
+- [ ] Progress bar appears on upload, updates in real time, disappears on completion
+
+### 2.3 Cancel & Resume
+
+- [ ] Cancel button sets a Redis flag; job checks flag between batches and stops
+- [ ] On cancel: status set to "partial", last_processed_row saved
+- [ ] Resume button on Files tab for partial/failed uploads
+- [ ] Resume triggers new job with `start_row` = last_processed_row + 1
+- [ ] Re-uploading same file name prompts: "Resume from row X" or "Start over"
+- [ ] Original file stored on server (or S3) for resume capability
+
+### 2.4 Row-Level Error Log (Extra Credit)
+
+- [ ] `ImportError` model — uploaded_file_id, row_number, field_name, error_message
+- [ ] `CsvImportService` persists row errors to DB (already collects them in Phase 1)
+- [ ] UI: expandable error log per file on Files tab — shows row number, field, message
+
+### 2.5 Additional Search Filters (Data Tab)
+
+- [ ] Filter by Gender (dropdown: M/F/U/All)
+- [ ] Filter by Date of Birth (date range picker)
+- [ ] Filter by Phone
+- [ ] Filter by State
+- [ ] Filter by Date Loaded (date range)
+- [ ] Combine multiple filters
+
+### 2.6 Inline Editing (Extra Credit)
+
+- [ ] Member Detail modal fields become editable
+- [ ] Save button persists changes via PATCH request
+- [ ] Turbo Stream updates the table row after save
+- [ ] Validation errors displayed inline in the modal
+
+### 2.7 Overwrite vs Append (Extra Credit)
+
+- [ ] Duplicate handling mode selector on upload form: "Overwrite" (default) / "Append"
+- [ ] Append mode skips duplicate detection, always creates new records
+- [ ] `CsvImportService` accepts `duplicate_strategy` parameter
+
+### 2.8 Polish
+
+- [ ] Loading states / spinners for Turbo Frame navigation
+- [ ] Empty states for tables ("No files uploaded yet", "No members found")
+- [ ] Responsive layout tweaks
+- [ ] Flash message auto-dismiss
+- [ ] GitHub Actions CI: `make test` + `make lint` on push
+- [ ] Brakeman security scan in CI
