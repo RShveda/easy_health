@@ -6,18 +6,27 @@
     <h3 class="text-lg font-medium text-gray-900 mb-4">Upload CSV File</h3>
 
     <% if flash[:notice] %>
-      <div class="mb-4 rounded-md bg-green-50 p-4">
-        <p class="text-sm text-green-800"><%= flash[:notice] %></p>
+      <div class="mb-4 rounded-md bg-green-50 p-4" data-controller="flash">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-green-800"><%= flash[:notice] %></p>
+          <button type="button" data-action="flash#dismiss" class="text-green-500 hover:text-green-700 cursor-pointer">&times;</button>
+        </div>
       </div>
     <% end %>
     <% if flash[:alert] %>
-      <div class="mb-4 rounded-md bg-red-50 p-4">
-        <p class="text-sm text-red-800"><%= flash[:alert] %></p>
+      <div class="mb-4 rounded-md bg-red-50 p-4" data-controller="flash" data-flash-delay-value="8000">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-red-800"><%= flash[:alert] %></p>
+          <button type="button" data-action="flash#dismiss" class="text-red-500 hover:text-red-700 cursor-pointer">&times;</button>
+        </div>
       </div>
     <% end %>
     <% if flash[:warning] %>
-      <div class="mb-4 rounded-md bg-yellow-50 p-4">
-        <p class="text-sm text-yellow-800"><%= flash[:warning] %></p>
+      <div class="mb-4 rounded-md bg-yellow-50 p-4" data-controller="flash" data-flash-delay-value="8000">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-yellow-800"><%= flash[:warning] %></p>
+          <button type="button" data-action="flash#dismiss" class="text-yellow-500 hover:text-yellow-700 cursor-pointer">&times;</button>
+        </div>
       </div>
     <% end %>
 
@@ -37,8 +46,8 @@
     <% end %>
 
     <%= form_with url: files_path, method: :post, multipart: true,
-        data: { turbo_frame: 'tab_content' } do |f| %>
-      <div class="flex items-end gap-4">
+        data: { turbo_frame: 'tab_content', controller: 'upload-form', action: 'submit->upload-form#submit' } do |f| %>
+      <div class="flex flex-wrap items-end gap-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">File Type</label>
           <%= f.select :file_type, %w[Members Conditions Medications],
@@ -51,9 +60,14 @@
           <%= f.file_field :file, accept: '.csv',
               class: 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100' %>
         </div>
-        <div>
+        <div class="flex items-center gap-3">
           <%= f.submit 'Upload',
+              data: { upload_form_target: 'submit' },
               class: 'inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer' %>
+          <span class="hidden" data-upload-form-target="spinner">
+            <span class="spinner"></span>
+            <span class="text-sm text-gray-500 ml-2">Uploading...</span>
+          </span>
         </div>
       </div>
     <% end %>
@@ -61,7 +75,7 @@
 
   <%= turbo_frame_tag 'files_table' do %>
   <div id="files-table" class="bg-white rounded-lg shadow">
-    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+    <div class="px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <h3 class="text-lg font-medium text-gray-900">Uploaded Files</h3>
       <%= form_with url: files_path, method: :get, data: { turbo_frame: 'files_table' },
           class: 'flex items-center gap-2' do |f| %>
@@ -122,8 +136,9 @@
         <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
       </div>
     <% else %>
-      <div class="px-6 py-12 text-center text-gray-500">
-        No files uploaded yet.
+      <div class="px-6 py-12 text-center text-gray-400">
+        <p class="text-sm">No files uploaded yet.</p>
+        <p class="mt-1 text-xs">Upload a CSV file above to get started.</p>
       </div>
     <% end %>
   </div>

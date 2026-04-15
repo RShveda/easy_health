@@ -239,9 +239,9 @@
 
 ### 2.8 Polish
 
-- [ ] Loading states / spinners for Turbo Frame navigation
-- [ ] Empty states for tables ("No files uploaded yet", "No members found")
-- [ ] Responsive layout tweaks
-- [ ] Flash message auto-dismiss
+- [x] Loading states / spinners for Turbo Frame navigation
+- [x] Empty states for tables ("No files uploaded yet", "No members found")
+- [x] Responsive layout tweaks
+- [x] Flash message auto-dismiss
 - [ ] GitHub Actions CI: `make test` + `make lint` on push
 - [ ] Brakeman security scan in CI
