@@ -176,10 +176,10 @@
 
 ### 1.8 Integration & Smoke Test
 
-- [ ] Full workflow test: generate data → upload all 3 files → verify Files tab → verify Data tab → open member detail
-- [ ] `make test` — all specs + features green
-- [ ] `make lint` — no offenses
-- [ ] Commit: "Phase 1: Core functionality — CSV upload, validation, Files tab, Data tab"
+- [x] Full workflow test: generate data → upload all 3 files → verify Files tab → verify Data tab → open member detail
+- [x] `make test` — all specs + features green
+- [x] `make lint` — no offenses
+- [x] Commit: "Phase 1: Core functionality — CSV upload, validation, Files tab, Data tab"
 
 ---
 
