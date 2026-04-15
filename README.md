@@ -66,3 +66,12 @@ MEMBER_COUNT=500 CONDITIONS_PER_MEMBER=3 MEDICATIONS_PER_MEMBER=4 make generate_
 - **dry-validation** for CSV row validation
 - **Sidekiq** for background jobs (Phase 2)
 - **RSpec + Cucumber** for testing
+
+## Extensibility
+
+The architecture is designed so that common changes require touching only a few isolated files:
+
+- **New file types** (e.g., Providers, Claims) — add an entry to the `HEADING_MAP`/`CONTRACT_MAP` registries in `CsvImportService`, create a validation contract, and add a `persist_*` method in `RowPersister`. The controller, UI, and error handling work generically against the file type string.
+- **Column changes for existing types** — update three places: the heading map (CSV column → attribute), the dry-validation contract (field rules), and the model/migration. CSV validation rules live in standalone contract objects, separate from ActiveRecord, so either can evolve independently.
+- **New file formats** (Excel, JSON, etc.) — the parsing layer can be extracted into format-specific readers that produce a common row iterator. Everything downstream — contract validation, persistence, error collection, and `ImportError` storage — operates on attribute hashes, not CSV objects, and would work unchanged.
+- **Search/filter changes** — query objects (`MemberSearchQuery`, `UploadedFileQuery`) encapsulate all filtering logic in a single class, making it straightforward to swap implementations (e.g., PostgreSQL to Elasticsearch) without touching controllers or views.
