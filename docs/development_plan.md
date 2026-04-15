@@ -135,19 +135,19 @@
 
 ### 1.5 Files Tab
 
-- [ ] File type selector (dropdown: Members, Conditions, Medications)
-- [ ] File upload form (file input + submit)
-- [ ] Controller action: receives file, calls `CsvImportService`, renders result
-- [ ] Success flash with rows imported count ("Imported 100 of 100 rows")
-- [ ] Partial success flash with summary ("Imported 95 of 100 rows. 5 rows rejected.") + inline list of rejected rows (row number, field, reason)
-- [ ] Error display: distinct messages for file-level errors (improper format, incorrect headings) — these block the entire upload
-- [ ] Row-level errors (missing required fields, invalid format, member not found) — skip row, continue, show summary
-- [ ] Re-upload detection: if file name + type matches a previous upload, prompt user ("This file was uploaded before. Continue?"). If previous upload was partial, ask "Resume from row X or start over?"
-- [ ] Paginated table of uploaded files (Pagy) — columns: File Name, File Type, Date Loaded, Status
-- [ ] Sortable columns (File Name, File Type, Date Loaded, Status) via Turbo Frames
-- [ ] Searchable columns (File Name, File Type, Date Loaded, Status) via Turbo Frames
-- [ ] RSpec request specs for upload controller actions
-- [ ] Cucumber features: upload valid file, upload invalid file (format/headings/required), re-upload detection, files table pagination/sort/search
+- [x] File type selector (dropdown: Members, Conditions, Medications)
+- [x] File upload form (file input + submit)
+- [x] Controller action: receives file, calls `CsvImportService`, renders result
+- [x] Success flash with rows imported count ("Imported 100 of 100 rows")
+- [x] Partial success flash with summary ("Imported 95 of 100 rows. 5 rows rejected.") + inline list of rejected rows (row number, field, reason)
+- [x] Error display: distinct messages for file-level errors (improper format, incorrect headings) — these block the entire upload
+- [x] Row-level errors (missing required fields, invalid format, member not found) — skip row, continue, show summary
+- [ ] Re-upload detection: if file name + type matches a previous upload, prompt user ("This file was uploaded before. Continue?"). If previous upload was partial, ask "Resume from row X or start over?" *(deferred to Phase 2)*
+- [x] Paginated table of uploaded files (Pagy) — columns: File Name, File Type, Date Loaded, Status
+- [x] Sortable columns (File Name, File Type, Date Loaded, Status) via Turbo Frames
+- [x] Searchable columns (File Name, File Type, Date Loaded, Status) via Turbo Frames
+- [x] RSpec request specs for upload controller actions
+- [x] Cucumber features: upload valid file, upload invalid file (format/headings/required), files table pagination/sort/search
 
 ### 1.6 Data Tab
 
