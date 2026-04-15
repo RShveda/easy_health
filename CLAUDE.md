@@ -42,6 +42,10 @@ EasyHealth is a Rails 8 application for uploading and managing healthcare CSV da
 - No external search engines needed for current scale
 - **Search logic must live in dedicated query objects** (e.g., `app/queries/member_search_query.rb`), not in controllers or models. This keeps a single swap point if we later move to Elasticsearch/Meilisearch for larger scale
 
+## Workflow
+
+- Commit after completing each plan sub-item (e.g., 1.2, 1.3, 1.4). Do not batch multiple sub-items into a single commit.
+
 ## Conventions
 
 - Single quotes for Ruby strings
