@@ -6,75 +6,75 @@
 
 ### 0.1 Rails App Scaffold
 
-- [ ] `rails new easy_health --database=postgresql --css=tailwind --skip-jbuilder --skip-mailer --skip-mailbox --skip-action-text --skip-active-storage`
-- [ ] Confirm app boots with a root route rendering a simple "EasyHealth" page
-- [ ] Add `.ruby-version` file
+- [x] `rails new easy_health --database=postgresql --css=tailwind --skip-jbuilder --skip-mailer --skip-mailbox --skip-action-text --skip-active-storage`
+- [x] Confirm app boots with a root route rendering a simple "EasyHealth" page
+- [x] Add `.ruby-version` file
 
 ### 0.2 Docker & docker-compose
 
-- [ ] `Dockerfile` — multi-stage (dev + prod targets)
-- [ ] `docker-compose.yml` with services:
+- [x] `Dockerfile` — multi-stage (dev + prod targets)
+- [x] `docker-compose.yml` with services:
   - `web` — Rails app
   - `db` — PostgreSQL
   - `redis` — Redis (for Sidekiq + ActionCable)
-- [ ] `.dockerignore`
-- [ ] Verify `docker-compose up` boots the app and connects to Postgres
+- [x] `.dockerignore`
+- [x] Verify `docker-compose up` boots the app and connects to Postgres
 
 ### 0.3 Makefile
 
-- [ ] `make setup` — build containers, create/migrate DB, install deps
-- [ ] `make run` — `docker-compose up`
-- [ ] `make stop` — `docker-compose down`
-- [ ] `make console` — `rails console` inside container
-- [ ] `make test` — run full test suite (RSpec + Cucumber)
-- [ ] `make spec` — run RSpec only
-- [ ] `make features` — run Cucumber only
-- [ ] `make lint` — run RuboCop
-- [ ] `make lint-fix` — run RuboCop with auto-correct
-- [ ] `make generate_data` — run dummy data generator script (stub for now)
-- [ ] `make db-reset` — drop, create, migrate, seed
-- [ ] `make sh` — shell into the web container
+- [x] `make setup` — build containers, create/migrate DB, install deps
+- [x] `make run` — `docker-compose up`
+- [x] `make stop` — `docker-compose down`
+- [x] `make console` — `rails console` inside container
+- [x] `make test` — run full test suite (RSpec + Cucumber)
+- [x] `make spec` — run RSpec only
+- [x] `make features` — run Cucumber only
+- [x] `make lint` — run RuboCop
+- [x] `make lint-fix` — run RuboCop with auto-correct
+- [x] `make generate_data` — run dummy data generator script (stub for now)
+- [x] `make db-reset` — drop, create, migrate, seed
+- [x] `make sh` — shell into the web container
 
 ### 0.4 Git & GitHub
 
-- [ ] `git init`, initial commit
-- [ ] `.gitignore` (Rails defaults + Docker + IDE files)
+- [x] `git init`, initial commit
+- [x] `.gitignore` (Rails defaults + Docker + IDE files)
 - [ ] Create GitHub repo, push
 - [ ] Branch strategy: `main` (stable) + feature branches
 
 ### 0.5 RuboCop
 
-- [ ] Add gems: `rubocop`, `rubocop-rails`, `rubocop-rspec`, `rubocop-performance`
-- [ ] `.rubocop.yml` with sensible defaults (line length 120, etc.)
-- [ ] Verify `make lint` passes on fresh scaffold
+- [x] Add gems: `rubocop`, `rubocop-rails`, `rubocop-rspec`, `rubocop-performance`
+- [x] `.rubocop.yml` with sensible defaults (line length 120, etc.)
+- [x] Verify `make lint` passes on fresh scaffold
 
 ### 0.6 RSpec
 
-- [ ] Add gems: `rspec-rails`, `factory_bot_rails`
-- [ ] `rails generate rspec:install`
-- [ ] Add a trivial spec (e.g., root route returns 200)
-- [ ] Verify `make spec` passes
+- [x] Add gems: `rspec-rails`, `factory_bot_rails`
+- [x] `rails generate rspec:install`
+- [x] Add a trivial spec (e.g., root route returns 200)
+- [x] Verify `make spec` passes
 
 ### 0.7 Cucumber + Capybara
 
-- [ ] Add gems: `cucumber-rails`, `capybara`, `selenium-webdriver`
-- [ ] `rails generate cucumber:install`
-- [ ] Add a trivial feature (e.g., visit homepage, see "EasyHealth")
-- [ ] Verify `make features` passes
+- [x] Add gems: `cucumber-rails`, `capybara`, `selenium-webdriver`
+- [x] `rails generate cucumber:install`
+- [x] Add a trivial feature (e.g., visit homepage, see "EasyHealth")
+- [x] Verify `make features` passes
 
 ### 0.8 Core Gems (installed but not yet configured)
 
-- [ ] `sidekiq` — added to Gemfile, mounted route, but no jobs yet
-- [ ] `pagy` — added to Gemfile, included in ApplicationController
-- [ ] `dry-validation`, `dry-types` — added to Gemfile only
-- [ ] `hotwire-rails` (turbo-rails + stimulus-rails) — ships with Rails 7.1+, verify present
+- [x] `sidekiq` — added to Gemfile, mounted route, but no jobs yet
+- [x] `pagy` — added to Gemfile, included in ApplicationController
+- [x] `dry-validation`, `dry-types` — added to Gemfile only
+- [x] `hotwire-rails` (turbo-rails + stimulus-rails) — ships with Rails 7.1+, verify present
 
 ### 0.9 Smoke Test
 
-- [ ] `make setup && make run` → app loads at localhost:3000
-- [ ] `make test` → all specs + features green
-- [ ] `make lint` → no offenses
-- [ ] Commit: "Phase 0: Project setup with Docker, RSpec, Cucumber, RuboCop"
+- [x] `make setup && make run` → app loads at localhost:3000
+- [x] `make test` → all specs + features green
+- [x] `make lint` → no offenses
+- [x] Commit: "Phase 0: Project setup with Docker, RSpec, Cucumber, RuboCop"
 
 ---
 
