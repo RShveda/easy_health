@@ -6,12 +6,12 @@
 
 | Tool | Purpose |
 |---|---|
-| Ruby on Rails 7.1+ | Core web framework |
+| Ruby on Rails 8 | Core web framework |
 | PostgreSQL | Primary database |
 | Redis | Sidekiq backend + ActionCable adapter + upload progress state |
 | Docker + docker-compose | Dev/deploy environment (Rails + Postgres + Redis) |
 | Git / GitHub | Source control |
-| Make | Task runner (`make run`, `make test`, `make lint`, `make generate_data`, `make setup`) |
+| Make | Task runner (`make up`, `make down`, `make test`, `make lint`, `make logs`, `make setup`) |
 
 ### Frontend
 

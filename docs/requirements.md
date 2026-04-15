@@ -63,12 +63,29 @@
 | FR-DUP-02 | The system shall detect duplicate Members by the combination of First Name + Last Name + Date of Birth + Gender and overwrite the existing record. |
 | FR-DUP-03 | When a duplicate member is overwritten, associated Conditions and Medications from the new file shall replace the old data. |
 
+### 1.3.1 Referential Integrity
+
+| ID | Requirement |
+|----|-------------|
+| FR-REF-01 | Conditions and Medications CSV rows reference Members by Member ID. The referenced Member must already exist in the database. |
+| FR-REF-02 | If a Condition or Medication row references a non-existent Member ID, the row shall be rejected with an error message. |
+| FR-REF-03 | Members must be uploaded before Conditions or Medications that reference them. |
+
+### 1.3.2 Re-upload Detection
+
+| ID | Requirement |
+|----|-------------|
+| FR-RUP-01 | The system shall store metadata for each uploaded file (file name, file type, date, row counts, last processed row). |
+| FR-RUP-02 | When a user uploads a file with the same name and type as a previous upload, the system shall notify the user that this file was uploaded before. |
+| FR-RUP-03 | If the previous upload was partial (interrupted or failed), the system shall ask the user whether to resume from where it stopped or start over. |
+| FR-RUP-04 | The system does not store the uploaded file itself — the user re-selects the file from their local machine. |
+
 ### 1.4 Files Tab (UI)
 
 | ID | Requirement |
 |----|-------------|
 | FR-FIL-01 | The system shall display a paginated table of previously uploaded files. |
-| FR-FIL-02 | The table shall include columns: File Name, Date Loaded, Status, and actions (Resume for partial uploads). |
+| FR-FIL-02 | The table shall include columns: File Name, File Type, Date Loaded, Status. Phase 2 adds a Resume action for partial uploads. |
 | FR-FIL-03 | Each column shall be searchable. |
 | FR-FIL-04 | Each column shall be sortable. |
 
@@ -102,7 +119,9 @@
 | FR-VAL-09 | Medications Code must be a valid NDC format. |
 | FR-VAL-10 | Date of Birth must be a valid date. |
 
-### 1.7 Upload Progress & Resumability
+### 1.7 Upload Progress & Resumability (Phase 2)
+
+> These requirements are implemented in Phase 2. Phase 1 processes uploads synchronously and stores metadata for re-upload detection (see FR-RUP-01–04).
 
 | ID | Requirement |
 |----|-------------|
@@ -112,11 +131,11 @@
 | FR-PRG-04 | When a user cancels an upload, all rows processed up to that point shall remain persisted in the database. |
 | FR-PRG-05 | The system shall store upload metadata for each file: file name, file type, upload date, total row count, and the last successfully processed row number. |
 | FR-PRG-06 | When an upload is interrupted (by user cancellation or an error), the upload record shall be marked with a "partial" status and the last processed row number. |
-| FR-PRG-07 | The system shall allow users to resume a partial upload, continuing processing from the row after the last successfully processed row. |
+| FR-PRG-07 | The system shall allow users to resume a partial upload. The user re-selects the file from their local machine; the system resumes from the stored row offset. |
 | FR-PRG-08 | The Files tab shall indicate the status of each upload (complete, partial, failed). |
 | FR-PRG-09 | For partial uploads, the Files tab shall display a Resume button/icon. |
 | FR-PRG-10 | When an error occurs during upload processing, the system shall stop processing, persist all rows processed so far, record the error, and mark the upload as failed with the last successful row number. |
-| FR-PRG-11 | When resuming, the system shall re-read the original file starting from the stored row offset, without re-processing already loaded rows. |
+| FR-PRG-11 | The system does not store uploaded files. When resuming, the user re-uploads the file and processing continues from the stored row offset. |
 
 ### 1.8 Extra Credit Features
 

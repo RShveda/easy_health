@@ -23,8 +23,8 @@
 ### 0.3 Makefile
 
 - [x] `make setup` — build containers, create/migrate DB, install deps
-- [x] `make run` — `docker-compose up`
-- [x] `make stop` — `docker-compose down`
+- [x] `make up` — `docker compose up -d`
+- [x] `make down` — `docker compose down`
 - [x] `make console` — `rails console` inside container
 - [x] `make test` — run full test suite (RSpec + Cucumber)
 - [x] `make spec` — run RSpec only
@@ -87,8 +87,9 @@
 - [ ] `Member` model — member_id, first_name, last_name, date_of_birth, gender, language, phone, address_1, address_2, city, state, zip, email, timestamps
 - [ ] `Condition` model — member_id (FK), diagnosis, code, active (default: false), timestamps
 - [ ] `Medication` model — member_id (FK), medication, code, dosage, route, frequency, timestamps
-- [ ] `UploadedFile` model — file_name, file_type (enum: members/conditions/medications), status (enum: complete/partial/failed), total_rows, last_processed_row, uploaded_at, timestamps
-- [ ] Add database indexes: Member.member_id (unique), Member [first_name, last_name, date_of_birth, gender], Condition.member_id, Medication.member_id
+- [ ] `UploadedFile` model — file_name, file_type (enum: members/conditions/medications), status (enum: pending/processing/complete/partial/failed), total_rows, last_processed_row, error_message, uploaded_at, timestamps
+- [ ] Enable `pg_trgm` PostgreSQL extension
+- [ ] Add database indexes: Member.member_id (unique B-tree), Member.first_name and Member.last_name (GIN trigram for ILIKE search), Member [first_name, last_name, date_of_birth, gender] (composite), Condition.member_id, Medication.member_id
 - [ ] RSpec model specs for all associations and validations
 - [ ] Factories for all models
 
@@ -141,11 +142,12 @@
 - [ ] Partial success flash with summary ("Imported 95 of 100 rows. 5 rows rejected.") + inline list of rejected rows (row number, field, reason)
 - [ ] Error display: distinct messages for file-level errors (improper format, incorrect headings) — these block the entire upload
 - [ ] Row-level errors (missing required fields, invalid format, member not found) — skip row, continue, show summary
-- [ ] Paginated table of uploaded files (Pagy) — columns: File Name, Date Loaded, Status
-- [ ] Sortable columns (File Name, Date Loaded) via Turbo Frames
-- [ ] Searchable columns (File Name, Date Loaded) via Turbo Frames
+- [ ] Re-upload detection: if file name + type matches a previous upload, prompt user ("This file was uploaded before. Continue?"). If previous upload was partial, ask "Resume from row X or start over?"
+- [ ] Paginated table of uploaded files (Pagy) — columns: File Name, File Type, Date Loaded, Status
+- [ ] Sortable columns (File Name, File Type, Date Loaded, Status) via Turbo Frames
+- [ ] Searchable columns (File Name, File Type, Date Loaded, Status) via Turbo Frames
 - [ ] RSpec request specs for upload controller actions
-- [ ] Cucumber features: upload valid file, upload invalid file (format/headings/required), files table pagination/sort/search
+- [ ] Cucumber features: upload valid file, upload invalid file (format/headings/required), re-upload detection, files table pagination/sort/search
 
 ### 1.6 Data Tab
 
