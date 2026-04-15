@@ -6,6 +6,7 @@ plugins:
 AllCops:
   NewCops: enable
   TargetRubyVersion: 4.0
+  SuggestExtensions: false
   Exclude:
     - "bin/**/*"
     - "db/schema.rb"
@@ -29,8 +30,27 @@ Metrics/BlockLength:
     - "config/**/*"
     - "db/**/*"
 
+Metrics/AbcSize:
+  Exclude:
+    - "db/migrate/**/*"
+
+Metrics/MethodLength:
+  Exclude:
+    - "db/migrate/**/*"
+
 RSpec/MultipleExpectations:
   Enabled: false
 
 RSpec/ExampleLength:
   Enabled: false
+
+# Inline validation messages are fine for a small app
+Rails/I18nLocaleTexts:
+  Enabled: false
+
+# address_1/address_2 are domain terms from the CSV spec
+Naming/VariableNumber:
+  AllowedIdentifiers:
+    - address_1
+    - address_2
+    - with_address_2
