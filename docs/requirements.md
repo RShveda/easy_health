@@ -12,8 +12,10 @@
 | FR-UPL-04 | The system shall validate that CSV column headings match the expected layout for the selected file type. |
 | FR-UPL-05 | The system shall validate that required fields are present in each record. |
 | FR-UPL-06 | The system shall display distinct error messages for: improper format, incorrect headings, and records missing required fields. |
-| FR-UPL-07 | Upon successful validation, the system shall persist all records to the database. |
+| FR-UPL-07 | Upon successful validation, the system shall enqueue rows for background processing via Sidekiq. Valid rows are persisted asynchronously. |
 | FR-UPL-08 | The system shall record the file name and date loaded for each uploaded file. |
+| FR-UPL-09 | The system shall save uploaded CSV files to temporary disk storage (`tmp/uploads/`) for background processing. Files are deleted after all rows are enqueued. |
+| FR-UPL-10 | The system shall validate CSV headers synchronously at upload time and reject files with incorrect headers immediately. |
 
 ### 1.2 File Layouts
 
@@ -75,10 +77,10 @@
 
 | ID | Requirement |
 |----|-------------|
-| FR-RUP-01 | The system shall store metadata for each uploaded file (file name, file type, date, row counts, last processed row). |
+| FR-RUP-01 | The system shall store metadata for each uploaded file (file name, file type, date, row counts). |
 | FR-RUP-02 | When a user uploads a file with the same name and type as a previous upload, the system shall notify the user that this file was uploaded before. |
 | FR-RUP-03 | If the previous upload was partial (interrupted or failed), the system shall ask the user whether to resume from where it stopped or start over. |
-| FR-RUP-04 | The system does not store the uploaded file itself — the user re-selects the file from their local machine. |
+| FR-RUP-04 | The system stores uploaded files temporarily on disk for background processing; files are deleted after dispatch. |
 
 ### 1.4 Files Tab (UI)
 
@@ -119,23 +121,15 @@
 | FR-VAL-09 | Medications Code must be a valid NDC format. |
 | FR-VAL-10 | Date of Birth must be a valid date. |
 
-### 1.7 Upload Progress & Resumability (Phase 2)
+### 1.7 Upload Progress (Phase 2)
 
 > These requirements are implemented in Phase 2. Phase 1 processes uploads synchronously and stores metadata for re-upload detection (see FR-RUP-01–04).
 
 | ID | Requirement |
 |----|-------------|
-| FR-PRG-01 | The system shall display a progress indicator during file upload processing, showing the number/percentage of rows processed. |
-| FR-PRG-02 | The progress indicator shall update in real time as rows are processed (e.g., via ActionCable/WebSocket or polling). |
-| FR-PRG-03 | The system shall provide a Cancel button allowing users to interrupt an in-progress upload at any time. |
-| FR-PRG-04 | When a user cancels an upload, all rows processed up to that point shall remain persisted in the database. |
-| FR-PRG-05 | The system shall store upload metadata for each file: file name, file type, upload date, total row count, and the last successfully processed row number. |
-| FR-PRG-06 | When an upload is interrupted (by user cancellation or an error), the upload record shall be marked with a "partial" status and the last processed row number. |
-| FR-PRG-07 | The system shall allow users to resume a partial upload. The user re-selects the file from their local machine; the system resumes from the stored row offset. |
-| FR-PRG-08 | The Files tab shall indicate the status of each upload (complete, partial, failed). |
-| FR-PRG-09 | For partial uploads, the Files tab shall display a Resume button/icon. |
-| FR-PRG-10 | When an error occurs during upload processing, the system shall stop processing, persist all rows processed so far, record the error, and mark the upload as failed with the last successful row number. |
-| FR-PRG-11 | The system does not store uploaded files. When resuming, the user re-uploads the file and processing continues from the stored row offset. |
+| FR-PRG-01 | The system shall display a progress bar during background processing, showing percentage of rows processed. |
+| FR-PRG-02 | Progress is computed as `1 - (remaining_jobs / total_rows)` using a per-file Redis counter, polled every 2 seconds via Stimulus controller. |
+| FR-PRG-08 | The Files tab shall indicate the status of each upload (complete, partial, failed, processing). |
 
 ### 1.8 Extra Credit Features
 
@@ -152,7 +146,7 @@
 | ID | Requirement |
 |----|-------------|
 | NFR-PERF-01 | Paginated tables shall load within 2 seconds for datasets up to 10,000 members. |
-| NFR-PERF-02 | CSV file uploads of up to 10,000 rows shall complete processing within 30 seconds. |
+| NFR-PERF-02 | CSV uploads return immediately; background processing of up to 10,000 rows shall complete within 60 seconds. |
 | NFR-PERF-03 | Search and filter operations shall return results within 1 second. |
 
 ### 2.2 Usability
