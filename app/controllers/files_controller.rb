@@ -1,7 +1,6 @@
 class FilesController < ApplicationController
   include Pagy::Backend
 
-  ALLOWED_FILE_TYPES = %w[members conditions medications].freeze
   MAX_FILE_SIZE = 50.megabytes
 
   def index
@@ -37,7 +36,7 @@ class FilesController < ApplicationController
   end
 
   def validate_upload(file_type)
-    return 'Invalid file type' unless ALLOWED_FILE_TYPES.include?(file_type)
+    return 'Invalid file type' unless CsvFileTypeConfig.valid_type?(file_type)
     return 'File too large (max 50 MB)' if params[:file].size > MAX_FILE_SIZE
     return 'Invalid file format. Please upload a CSV file.' unless csv_file?
 
@@ -49,7 +48,7 @@ class FilesController < ApplicationController
   end
 
   def validate_headers(file_type)
-    heading_map = CsvImportService::HEADING_MAP[file_type]
+    heading_map = CsvFileTypeConfig.heading_map(file_type)
     content = params[:file].read.force_encoding('UTF-8')
     params[:file].rewind
 

@@ -7,7 +7,7 @@ class CsvDispatchJob
     @uploaded_file = UploadedFile.find(uploaded_file_id)
     @file_type = file_type
     @file_path = file_path
-    @heading_map = CsvImportService::HEADING_MAP[file_type]
+    @heading_map = CsvFileTypeConfig.heading_map(file_type)
 
     @uploaded_file.update!(status: :processing)
 

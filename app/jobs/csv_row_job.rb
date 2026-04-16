@@ -14,7 +14,7 @@ class CsvRowJob
   private
 
   def validate_and_persist(attrs, row_number, file_type)
-    contract = CsvImportService::CONTRACT_MAP[file_type].new
+    contract = CsvFileTypeConfig.contract(file_type).new
     validation = contract.call(attrs)
 
     if validation.failure?
