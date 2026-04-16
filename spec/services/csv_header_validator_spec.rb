@@ -29,11 +29,10 @@ RSpec.describe CsvHeaderValidator do
     end
 
     it 'accepts file-like objects (IO)' do
-      file = File.open(fixtures_path.join('valid_members.csv'))
-      result = described_class.new(file, 'members').call
-      expect(result).to be_valid
-    ensure
-      file.close
+      File.open(fixtures_path.join('valid_members.csv')) do |file|
+        result = described_class.new(file, 'members').call
+        expect(result).to be_valid
+      end
     end
 
     it 'works with conditions file type' do
@@ -42,7 +41,7 @@ RSpec.describe CsvHeaderValidator do
     end
 
     it 'accepts CSV with extra columns' do
-      content = "Member ID,First Name,Last Name,Date of Birth,Gender,Language,Phone,"
+      content = 'Member ID,First Name,Last Name,Date of Birth,Gender,Language,Phone,'
       content += "Address 1,Address 2,City,State,Zip,Email,Extra\n"
       content += "MBR00001,Jane,Doe,01/15/1990,F,English,555-123-4567,123 Main,,Springfield,IL,62701,,bonus\n"
 

@@ -1,8 +1,4 @@
 class CsvImportService
-  # Backward-compat aliases — canonical source is CsvFileTypeConfig
-  HEADING_MAP = CsvFileTypeConfig::HEADING_MAP
-  CONTRACT_MAP = CsvFileTypeConfig::CONTRACT_MAP
-
   def initialize(file, file_type, start_row: 1)
     @file = file
     @file_type = file_type.to_s
