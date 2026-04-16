@@ -1,7 +1,8 @@
 class CsvRowPersistenceService
-  def initialize(file_type, validated_attrs)
+  def initialize(file_type, validated_attrs, duplicate_mode: 'overwrite')
     @file_type = file_type.to_s
     @attrs = validated_attrs.transform_keys(&:to_sym)
+    @duplicate_mode = duplicate_mode.to_s
   end
 
   def call
@@ -19,7 +20,7 @@ class CsvRowPersistenceService
   def persist_member
     dob = parse_date(@attrs[:date_of_birth])
     db_attrs = @attrs.except(:date_of_birth).merge(date_of_birth: dob)
-    member = find_or_initialize_member(dob)
+    member = append? ? Member.new : find_or_initialize_member(dob)
     member.assign_attributes(db_attrs)
 
     if member.save
@@ -71,5 +72,9 @@ class CsvRowPersistenceService
     Date.strptime(date_string, '%m/%d/%Y')
   rescue Date::Error, TypeError
     Date.parse(date_string)
+  end
+
+  def append?
+    @duplicate_mode == 'append'
   end
 end

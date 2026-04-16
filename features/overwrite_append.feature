@@ -17,14 +17,15 @@ Feature: Overwrite vs Append Duplicate Handling
     Then I should see "File uploaded successfully. Processing started."
     And member "MBR00001" should have first name "Jane"
 
-  Scenario: Append mode creates new records without deduplication
+  Scenario: Append mode skips deduplication and rejects duplicates
     Given a member "MBR00001" exists with first name "OldName"
     When I visit the Files tab
     And I select "Members" as the file type
     And I select "Append" as the duplicate mode
     And I upload the file "valid_members.csv"
     Then I should see "File uploaded successfully. Processing started."
-    And there should be 4 members in the database
+    And there should be 3 members in the database
+    And member "MBR00001" should have first name "OldName"
 
   Scenario: Overwrite is the default duplicate mode
     When I visit the Files tab

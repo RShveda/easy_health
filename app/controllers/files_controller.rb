@@ -56,6 +56,7 @@ class FilesController < ApplicationController
 
   def dispatch_async(file_type)
     file_path = save_to_disk
+    duplicate_mode = params[:duplicate_mode]&.downcase == 'append' ? 'append' : 'overwrite'
     uploaded_file = UploadedFile.create!(
       file_name: params[:file].original_filename,
       file_type: file_type,
@@ -63,7 +64,7 @@ class FilesController < ApplicationController
       uploaded_at: Time.current
     )
 
-    CsvDispatchJob.perform_async(uploaded_file.id, file_path, file_type)
+    CsvDispatchJob.perform_async(uploaded_file.id, file_path, file_type, duplicate_mode)
 
     redirect_to files_path, notice: 'File uploaded successfully. Processing started.'
   end

@@ -1,8 +1,9 @@
 class CsvImportService
-  def initialize(file, file_type, start_row: 1)
+  def initialize(file, file_type, start_row: 1, duplicate_mode: 'overwrite')
     @file = file
     @file_type = file_type.to_s
     @start_row = start_row
+    @duplicate_mode = duplicate_mode.to_s
     @contract = CsvFileTypeConfig.contract(@file_type)&.new
     @heading_map = CsvFileTypeConfig.heading_map(@file_type)
   end
@@ -15,7 +16,7 @@ class CsvImportService
     validation = CsvHeaderValidator.new(@file, @file_type).call
     return tap_result { fail_with(validation.error) } unless validation.valid?
 
-    clear_existing_records(validation.rows)
+    clear_existing_records(validation.rows) if @duplicate_mode == 'overwrite'
     process_rows(validation.rows, &)
     finalize
     @result
@@ -69,7 +70,7 @@ class CsvImportService
   end
 
   def persist_row(validated_attrs, row_number)
-    result = CsvRowPersistenceService.new(@file_type, validated_attrs).call
+    result = CsvRowPersistenceService.new(@file_type, validated_attrs, duplicate_mode: @duplicate_mode).call
     if result.success?
       @result.record_imported!
     else

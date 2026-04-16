@@ -3,29 +3,29 @@ class CsvRowJob
 
   sidekiq_options queue: 'default', retry: 3
 
-  def perform(uploaded_file_id, row_data, row_number, file_type)
+  def perform(uploaded_file_id, row_data, row_number, file_type, duplicate_mode = 'overwrite')
     @uploaded_file = UploadedFile.find(uploaded_file_id)
     attrs = row_data.transform_keys(&:to_sym)
 
-    validate_and_persist(attrs, row_number, file_type)
+    validate_and_persist(attrs, row_number, file_type, duplicate_mode)
     finalize_if_last
   end
 
   private
 
-  def validate_and_persist(attrs, row_number, file_type)
+  def validate_and_persist(attrs, row_number, file_type, duplicate_mode)
     contract = CsvFileTypeConfig.contract(file_type).new
     validation = contract.call(attrs)
 
     if validation.failure?
       record_errors(row_number, validation.errors(full: false).to_h)
     else
-      persist_row(validation.to_h, row_number, file_type)
+      persist_row(validation.to_h, row_number, file_type, duplicate_mode)
     end
   end
 
-  def persist_row(validated_attrs, row_number, file_type)
-    result = CsvRowPersistenceService.new(file_type, validated_attrs).call
+  def persist_row(validated_attrs, row_number, file_type, duplicate_mode)
+    result = CsvRowPersistenceService.new(file_type, validated_attrs, duplicate_mode:).call
     return if result.success?
 
     record_errors(row_number, result.errors)

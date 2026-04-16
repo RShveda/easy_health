@@ -3,10 +3,11 @@ class CsvDispatchJob
 
   sidekiq_options queue: 'default', retry: 3
 
-  def perform(uploaded_file_id, file_path, file_type)
+  def perform(uploaded_file_id, file_path, file_type, duplicate_mode = 'overwrite')
     @uploaded_file = UploadedFile.find(uploaded_file_id)
     @file_type = file_type
     @file_path = file_path
+    @duplicate_mode = duplicate_mode
 
     @uploaded_file.update!(status: :processing)
 
@@ -30,7 +31,7 @@ class CsvDispatchJob
 
     @uploaded_file.update!(total_rows: mapped_rows.size)
     CsvImportProgress.new(@uploaded_file).init_counter(mapped_rows.size)
-    clear_existing_records(mapped_rows)
+    clear_existing_records(mapped_rows) if overwrite?
     enqueue_row_jobs(mapped_rows)
   end
 
@@ -45,7 +46,8 @@ class CsvDispatchJob
 
   def enqueue_row_jobs(mapped_rows)
     mapped_rows.each_with_index do |row_data, index|
-      CsvRowJob.perform_async(@uploaded_file.id, row_data.transform_keys(&:to_s), index + 2, @file_type)
+      CsvRowJob.perform_async(@uploaded_file.id, row_data.transform_keys(&:to_s), index + 2,
+                              @file_type, @duplicate_mode)
     end
   end
 
@@ -57,5 +59,9 @@ class CsvDispatchJob
     Member.where(member_id: member_ids).find_each do |member|
       member.public_send(association).delete_all
     end
+  end
+
+  def overwrite?
+    @duplicate_mode == 'overwrite'
   end
 end

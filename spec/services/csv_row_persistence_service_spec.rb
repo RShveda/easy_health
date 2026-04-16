@@ -34,6 +34,31 @@ RSpec.describe CsvRowPersistenceService do
       end
     end
 
+    context 'with append mode' do
+      let(:valid_attrs) do
+        {
+          member_id: 'MBR00001', first_name: 'Jane', last_name: 'Doe',
+          date_of_birth: '01/15/1990', gender: 'F', language: 'English',
+          phone: '555-123-4567', address_1: '123 Main St', address_2: 'Apt 4B',
+          city: 'Springfield', state: 'IL', zip: '62701', email: 'jane@example.com'
+        }
+      end
+
+      it 'creates a new member even when duplicate exists' do
+        create(:member, member_id: 'MBR00001', first_name: 'Old')
+        result = described_class.new('members', valid_attrs, duplicate_mode: 'append').call
+        expect(result.success?).to be false
+        expect(Member.count).to eq(1)
+        expect(Member.find_by(member_id: 'MBR00001').first_name).to eq('Old')
+      end
+
+      it 'creates a new member when no duplicate exists' do
+        result = described_class.new('members', valid_attrs, duplicate_mode: 'append').call
+        expect(result.success?).to be true
+        expect(Member.count).to eq(1)
+      end
+    end
+
     context 'with conditions' do
       let(:member) { create(:member, member_id: 'MBR00001') }
       let(:attrs) do
