@@ -5,25 +5,27 @@ class CsvRowJob
 
   def perform(uploaded_file_id, row_data, row_number, file_type)
     @uploaded_file = UploadedFile.find(uploaded_file_id)
-    @file_type = file_type
-
     attrs = row_data.transform_keys(&:to_sym)
+
+    validate_and_persist(attrs, row_number, file_type)
+    finalize_if_last
+  end
+
+  private
+
+  def validate_and_persist(attrs, row_number, file_type)
     contract = CsvImportService::CONTRACT_MAP[file_type].new
     validation = contract.call(attrs)
 
     if validation.failure?
       record_errors(row_number, validation.errors(full: false).to_h)
     else
-      persist_row(validation.to_h, row_number)
+      persist_row(validation.to_h, row_number, file_type)
     end
-
-    finalize_if_last
   end
 
-  private
-
-  def persist_row(validated_attrs, row_number)
-    result = CsvRowPersistenceService.new(@file_type, validated_attrs).call
+  def persist_row(validated_attrs, row_number, file_type)
+    result = CsvRowPersistenceService.new(file_type, validated_attrs).call
     return if result[:success]
 
     record_errors(row_number, result[:errors])

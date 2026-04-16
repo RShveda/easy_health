@@ -74,14 +74,11 @@ RSpec.describe 'Files' do
     it 'saves file to tmp/uploads directory' do
       Sidekiq::Testing.fake! do
         post files_path, params: { file: valid_csv, file_type: 'Members' }
-        uploaded = UploadedFile.last
-        # The file path is stored in the job args
         job = CsvDispatchJob.jobs.last
-        file_path = job['args'][1]
-        expect(file_path).to start_with('tmp/uploads/')
-        expect(File.exist?(Rails.root.join(file_path))).to be true
-        # Clean up
-        FileUtils.rm_f(Rails.root.join(file_path))
+        saved_path = job['args'][1]
+        expect(saved_path).to start_with('tmp/uploads/')
+        expect(Rails.root.join(saved_path).exist?).to be true
+        FileUtils.rm_f(Rails.root.join(saved_path))
       end
     end
 

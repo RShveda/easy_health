@@ -25,22 +25,19 @@ class UploadedFile < ApplicationRecord
   end
 
   def finalize_status!
+    new_status = determine_final_status
+    attrs = { status: new_status }
+    attrs[:error_message] = 'No rows were successfully imported' if new_status == :failed
+    update!(attrs)
+    Sidekiq.redis { |conn| conn.del(redis_remaining_key) }
+  end
+
+  def determine_final_status
     rejected = import_errors.count
     imported = (total_rows || 0) - rejected
+    return :failed if imported.zero?
 
-    new_status = if imported.zero?
-                   :failed
-                 elsif rejected.positive?
-                   :partial
-                 else
-                   :complete
-                 end
-
-    attrs = { status: new_status }
-    attrs[:error_message] = 'No rows were successfully imported' if imported.zero?
-    update!(attrs)
-
-    Sidekiq.redis { |conn| conn.del(redis_remaining_key) }
+    rejected.positive? ? :partial : :complete
   end
 
   def terminal?

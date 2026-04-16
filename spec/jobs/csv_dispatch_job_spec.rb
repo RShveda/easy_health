@@ -3,12 +3,13 @@ require 'sidekiq/testing'
 
 RSpec.describe CsvDispatchJob do
   let(:uploaded_file) { create(:uploaded_file, status: :pending, file_type: :members) }
-  let(:fixture_path) { Rails.root.join('spec', 'fixtures', 'files', 'valid_members.csv') }
+  let(:fixture_path) { Rails.root.join('spec/fixtures/files/valid_members.csv') }
   let(:tmp_path) { Rails.root.join('tmp', 'uploads', "#{SecureRandom.uuid}.csv") }
 
   before do
-    FileUtils.mkdir_p(Rails.root.join('tmp', 'uploads'))
+    FileUtils.mkdir_p(Rails.root.join('tmp/uploads'))
     FileUtils.cp(fixture_path, tmp_path)
+    CsvRowJob.clear
   end
 
   after do
@@ -57,7 +58,7 @@ RSpec.describe CsvDispatchJob do
 
   it 'marks file as failed for invalid headers' do
     bad_csv = Rails.root.join('tmp', 'uploads', "#{SecureRandom.uuid}.csv")
-    FileUtils.cp(Rails.root.join('spec', 'fixtures', 'files', 'wrong_headings.csv'), bad_csv)
+    FileUtils.cp(Rails.root.join('spec/fixtures/files/wrong_headings.csv'), bad_csv)
 
     described_class.new.perform(uploaded_file.id, bad_csv.to_s, 'members')
     uploaded_file.reload

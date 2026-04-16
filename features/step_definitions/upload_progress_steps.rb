@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-Given('a file {string} has been fully processed with {int} imported and {int} rejected') do |file_name, imported, rejected|
+Given('a file {string} has been fully processed with {int} imported and {int} rejected') \
+  do |file_name, imported, rejected|
   total = imported + rejected
   uploaded_file = create(:uploaded_file, :complete, file_name: file_name, total_rows: total)
   rejected.times do |i|

@@ -286,9 +286,9 @@ RSpec.describe CsvImportService do
       expect(UploadedFile.last.uploaded_at).to be_within(5.seconds).of(Time.current)
     end
 
-    it 'tracks last_processed_row' do
+    it 'sets total_rows on completion' do
       described_class.new(fixture_file('valid_members.csv'), 'members').call
-      expect(UploadedFile.last.last_processed_row).to eq(4) # header + 3 data rows
+      expect(UploadedFile.last.total_rows).to eq(3)
     end
   end
 

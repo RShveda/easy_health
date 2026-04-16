@@ -15,12 +15,8 @@ class FilesController < ApplicationController
     return missing_params_error unless upload_params_valid?
 
     file_type = params[:file_type].downcase
-    return render_error('Invalid file type') unless ALLOWED_FILE_TYPES.include?(file_type)
-    return render_error('File too large (max 50 MB)') if params[:file].size > MAX_FILE_SIZE
-    return render_error('Invalid file format. Please upload a CSV file.') unless csv_file?
-
-    header_error = validate_headers(file_type)
-    return render_error(header_error) if header_error
+    error = validate_upload(file_type)
+    return render_error(error) if error
 
     dispatch_async(file_type)
   end
@@ -40,9 +36,16 @@ class FilesController < ApplicationController
     params[:file].present? && params[:file_type].present?
   end
 
+  def validate_upload(file_type)
+    return 'Invalid file type' unless ALLOWED_FILE_TYPES.include?(file_type)
+    return 'File too large (max 50 MB)' if params[:file].size > MAX_FILE_SIZE
+    return 'Invalid file format. Please upload a CSV file.' unless csv_file?
+
+    validate_headers(file_type)
+  end
+
   def csv_file?
-    original_name = params[:file].original_filename.to_s
-    original_name.downcase.end_with?('.csv')
+    params[:file].original_filename.to_s.downcase.end_with?('.csv')
   end
 
   def validate_headers(file_type)
@@ -74,7 +77,7 @@ class FilesController < ApplicationController
   end
 
   def save_to_disk
-    dir = Rails.root.join('tmp', 'uploads')
+    dir = Rails.root.join('tmp/uploads')
     FileUtils.mkdir_p(dir)
     path = dir.join("#{SecureRandom.uuid}.csv")
     File.binwrite(path, params[:file].read)
