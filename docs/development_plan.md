@@ -244,9 +244,9 @@
 
 ### 2.7 Overwrite vs Append (Extra Credit)
 
-- [ ] Duplicate handling mode selector on upload form: "Overwrite" (default) / "Append"
-- [ ] Append mode skips duplicate detection, always creates new records
-- [ ] `CsvImportService` accepts `duplicate_strategy` parameter
+- [x] Duplicate handling mode selector on upload form: "Overwrite" (default) / "Append"
+- [x] Append mode skips duplicate detection, always creates new records
+- [x] `duplicate_mode` parameter flows through controller → jobs → persistence service
 
 ### 2.8 Polish
 
