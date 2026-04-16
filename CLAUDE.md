@@ -25,6 +25,14 @@ EasyHealth is a Rails 8 application for uploading and managing healthcare CSV da
 - Do not write features for future phases — designs may change.
 - When implementation diverges from the original plan (new edge cases, changed behavior, dropped/added functionality), update the corresponding Cucumber scenarios, RSpec specs, and `docs/requirements.md` to reflect the actual design. Tests and docs must always match the current implementation.
 
+### Test Assertion Conventions
+
+- **Use exact values, not inequalities.** Write `eq(25)` not `be <= 25`. If the expected value is known, assert it exactly.
+- **No conditional logic in tests.** Never use `if`/`unless`/ternary in test bodies. Each test must have a single deterministic path.
+- **No `.or` matchers.** `expect(x).to eq('a').or eq('b')` is non-deterministic — pick the one correct answer.
+- **Use exact counts in Capybara.** Write `have_css('.row', count: 3)` not `minimum: 1` when the count is known.
+- **Freeze time for timestamp assertions.** Use `freeze_time` or `travel_to` instead of `be_within(5.seconds).of(Time.current)`.
+
 ## Tech Stack
 
 - Ruby 4.0.2, Rails 8, PostgreSQL 17, Redis 7

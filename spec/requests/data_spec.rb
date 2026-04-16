@@ -19,7 +19,7 @@ RSpec.describe 'Data' do
         create(:member, member_id: format('MBR%05d', i + 1))
       end
       get data_path
-      expect(response.body.scan('<tr>').count - 1).to be <= 25
+      expect(response.body.scan('<tr>').count - 1).to eq(25)
     end
 
     it 'searches by member_id' do

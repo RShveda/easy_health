@@ -31,12 +31,12 @@ end
 
 Then('I should see conditions for this member') do
   within('#panel-conditions') do
-    expect(page).to have_css('#conditions-table tbody tr', minimum: 1)
+    expect(page).to have_css('#conditions-table tbody tr', count: 2)
   end
 end
 
 Then('I should see medications for this member') do
   within('#panel-medications') do
-    expect(page).to have_css('#medications-table tbody tr', minimum: 1)
+    expect(page).to have_css('#medications-table tbody tr', count: 2)
   end
 end

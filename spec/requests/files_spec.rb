@@ -18,7 +18,7 @@ RSpec.describe 'Files' do
         file.update!(file_name: "file_#{i}.csv")
       end
       get files_path
-      expect(response.body.scan('<tr>').count - 1).to be <= 25
+      expect(response.body.scan('<tr>').count - 1).to eq(25)
     end
 
     it 'searches by file name' do
@@ -104,7 +104,7 @@ RSpec.describe 'Files' do
       csv = fixture_file_upload('mixed_valid_invalid_members.csv', 'text/csv')
       post files_path, params: { file: csv, file_type: 'Members' }
       expect(UploadedFile.last.status).to eq('partial')
-      expect(UploadedFile.last.import_errors.count).to be >= 1
+      expect(UploadedFile.last.import_errors.count).to eq(2)
     end
 
     it 'shows error when file is missing' do

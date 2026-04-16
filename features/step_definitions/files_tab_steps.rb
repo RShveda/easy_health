@@ -36,7 +36,7 @@ end
 
 Then('I should see pagination controls') do
   expect(page).to have_css('#pagination')
-  expect(page).to have_css('.pagy-nav, .pagy nav, nav.pagy', minimum: 1)
+  expect(page).to have_css('.pagy-nav, .pagy nav, nav.pagy', count: 1)
 end
 
 When('I sort by {string} ascending') do |column_name|

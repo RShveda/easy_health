@@ -48,5 +48,5 @@ Then('I should see {string} for file {string}') do |text, file_name|
 end
 
 Then('I should see import errors for the rejected rows') do
-  expect(page).to have_css('.import-error-list li', minimum: 1)
+  expect(page).to have_css('.import-error-list li', count: 2)
 end

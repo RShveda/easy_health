@@ -20,7 +20,7 @@ RSpec.describe CsvDispatchJob do
     Sidekiq::Testing.fake! do
       described_class.new.perform(uploaded_file.id, tmp_path.to_s, 'members')
       uploaded_file.reload
-      expect(uploaded_file.status).to eq('processing').or eq('complete')
+      expect(uploaded_file.status).to eq('processing')
     end
   end
 

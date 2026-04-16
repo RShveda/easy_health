@@ -107,7 +107,7 @@ RSpec.describe CsvImportService do
       result = described_class.new(fixture_file('mixed_valid_invalid_members.csv'), 'members').call
       expect(result.rows_imported).to eq(2)
       expect(result.rows_rejected).to eq(2)
-      expect(result.row_errors.size).to be >= 2
+      expect(result.row_errors.size).to eq(2)
     end
 
     it 'records row errors with row number and field info' do
@@ -282,8 +282,10 @@ RSpec.describe CsvImportService do
     end
 
     it 'records uploaded_at timestamp' do
-      described_class.new(fixture_file('valid_members.csv'), 'members').call
-      expect(UploadedFile.last.uploaded_at).to be_within(5.seconds).of(Time.current)
+      freeze_time do
+        described_class.new(fixture_file('valid_members.csv'), 'members').call
+        expect(UploadedFile.last.uploaded_at).to eq(Time.current)
+      end
     end
 
     it 'sets total_rows on completion' do
