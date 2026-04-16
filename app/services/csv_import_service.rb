@@ -1,6 +1,4 @@
 class CsvImportService
-  include RowPersister
-
   # Backward-compat aliases — canonical source is CsvFileTypeConfig
   HEADING_MAP = CsvFileTypeConfig::HEADING_MAP
   CONTRACT_MAP = CsvFileTypeConfig::CONTRACT_MAP
@@ -11,7 +9,6 @@ class CsvImportService
     @start_row = start_row
     @contract = CsvFileTypeConfig.contract(@file_type)&.new
     @heading_map = CsvFileTypeConfig.heading_map(@file_type)
-    @cleared_member_ids = Set.new
   end
 
   def call(&)
@@ -22,9 +19,8 @@ class CsvImportService
     validation = CsvHeaderValidator.new(@file, @file_type).call
     return tap_result { fail_with(validation.error) } unless validation.valid?
 
-    rows = validation.rows
-
-    process_rows(rows, &)
+    clear_existing_records(validation.rows)
+    process_rows(validation.rows, &)
     finalize
     @result
   end
@@ -40,6 +36,20 @@ class CsvImportService
   end
 
   def valid_extension? = filename.to_s.downcase.end_with?('.csv')
+
+  def clear_existing_records(rows)
+    association = CsvFileTypeConfig.association(@file_type)
+    return unless association
+
+    member_ids = rows.each_with_object(Set.new) do |row, set|
+      mid = row['Member ID']&.strip
+      set.add(mid) if mid.present?
+    end
+
+    Member.where(member_id: member_ids.to_a).find_each do |member|
+      member.public_send(association).delete_all
+    end
+  end
 
   def process_rows(rows, &)
     rows.each_with_index do |row, index|
@@ -57,10 +67,18 @@ class CsvImportService
     if validation.failure?
       @result.record_rejected!(row_number, validation.errors(full: false).to_h)
     else
-      persist(validation.to_h, row_number)
+      persist_row(validation.to_h, row_number)
     end
     yield(row_number, @result) if block_given?
-    # Row tracking handled by Redis counter in async mode
+  end
+
+  def persist_row(validated_attrs, row_number)
+    result = CsvRowPersistenceService.new(@file_type, validated_attrs).call
+    if result[:success]
+      @result.record_imported!
+    else
+      @result.record_rejected!(row_number, result[:errors])
+    end
   end
 
   def map_row(row)
