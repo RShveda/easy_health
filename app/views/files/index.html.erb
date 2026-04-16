@@ -30,21 +30,6 @@
       </div>
     <% end %>
 
-    <% if @row_errors.present? %>
-      <div class="mb-4 rounded-md bg-yellow-50 p-4">
-        <details>
-          <summary class="text-sm font-medium text-yellow-800 cursor-pointer">
-            Show rejected rows (<%= @row_errors.size %> errors)
-          </summary>
-          <ul class="mt-2 text-sm text-yellow-700 list-disc list-inside" id="rejected-rows">
-            <% @row_errors.each do |error| %>
-              <li>Row <%= error[:row] %>: <%= error[:field] %> — <%= error[:message] %></li>
-            <% end %>
-          </ul>
-        </details>
-      </div>
-    <% end %>
-
     <%= form_with url: files_path, method: :post, multipart: true,
         data: { turbo_frame: 'tab_content', controller: 'upload-form', action: 'submit->upload-form#submit' } do |f| %>
       <div class="flex flex-wrap items-end gap-4">
@@ -112,7 +97,25 @@
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= file.file_name %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= file_type_label(file.file_type) %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= file.uploaded_at.strftime('%b %d, %Y %I:%M %p') %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm"><%= status_badge(file.status) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm">
+                <% if file.pending? || file.processing? %>
+                  <div data-controller="file-progress"
+                       data-file-progress-url-value="<%= progress_file_path(file) %>"
+                       data-file-progress-terminal-value="false">
+                    <div class="flex items-center gap-2">
+                      <%= status_badge(file.status) %>
+                      <div class="w-24 bg-gray-200 rounded-full h-2">
+                        <div class="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                             data-file-progress-target="bar"
+                             style="width: <%= file.progress_percentage %>%"></div>
+                      </div>
+                      <span class="text-xs text-gray-500" data-file-progress-target="text"><%= file.progress_percentage %>%</span>
+                    </div>
+                  </div>
+                <% else %>
+                  <%= status_badge(file.status) %>
+                <% end %>
+              </td>
               <td class="px-6 py-4 text-sm">
                 <% if file.import_errors.any? %>
                   <details class="import-error-details">
