@@ -189,22 +189,22 @@
 
 ### 2.1 Background Processing (Sidekiq)
 
-- [ ] Migration: remove `last_processed_row` from `uploaded_files`
-- [ ] `UploadedFile` model: add `redis_remaining_key`, `progress_percentage`, `finalize_status!`
-- [ ] `CsvDispatchJob` — reads CSV from disk, validates headers, sets Redis counter, clears conditions/medications, enqueues `CsvRowJob` per row, deletes file
-- [ ] `CsvRowJob` — validates single row via contract, persists or records error, DECR Redis counter, finalizes when last
-- [ ] `CsvRowPersistenceService` — extracted from RowPersister, standalone single-row persistence
-- [ ] `FilesController` — save file to disk, enqueue dispatch job, add `progress` JSON endpoint
-- [ ] Routes: add `get :progress` member route
-- [ ] Stimulus `file_progress_controller.js` — polls progress endpoint, updates progress bar
-- [ ] View updates: progress bar for processing files, remove inline `@row_errors` section
+- [x] Migration: remove `last_processed_row` from `uploaded_files`
+- [x] `UploadedFile` model: add `redis_remaining_key`, `progress_percentage`, `finalize_status!`
+- [x] `CsvDispatchJob` — reads CSV from disk, validates headers, sets Redis counter, clears conditions/medications, enqueues `CsvRowJob` per row, deletes file
+- [x] `CsvRowJob` — validates single row via contract, persists or records error, DECR Redis counter, finalizes when last
+- [x] `CsvRowPersistenceService` — extracted from RowPersister, standalone single-row persistence
+- [x] `FilesController` — save file to disk, enqueue dispatch job, add `progress` JSON endpoint
+- [x] Routes: add `get :progress` member route
+- [x] Stimulus `file_progress_controller.js` — polls progress endpoint, updates progress bar
+- [x] View updates: progress bar for processing files, remove inline `@row_errors` section
 
 ### 2.2 Progress Tracking (Polling)
 
-- [ ] Redis per-file counter (`csv_import:{id}:remaining`) with 24h TTL
-- [ ] Stimulus controller polls `/files/:id/progress` every 2 seconds
-- [ ] Progress bar in files table for processing/pending files
-- [ ] Auto-stops polling on terminal status
+- [x] Redis per-file counter (`csv_import:{id}:remaining`) with 24h TTL
+- [x] Stimulus controller polls `/files/:id/progress` every 2 seconds
+- [x] Progress bar in files table for processing/pending files
+- [x] Auto-stops polling on terminal status
 
 ### 2.3 Cancel & Resume (Deferred)
 
