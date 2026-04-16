@@ -41,7 +41,7 @@ class CsvRowJob
   end
 
   def finalize_if_last
-    remaining = Sidekiq.redis { |conn| conn.decr(@uploaded_file.redis_remaining_key) }
+    remaining = CsvImportProgress.new(@uploaded_file).decrement!
     @uploaded_file.finalize_status! if remaining <= 0
   end
 end

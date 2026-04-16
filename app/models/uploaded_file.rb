@@ -12,16 +12,8 @@ class UploadedFile < ApplicationRecord
 
   TERMINAL_STATUSES = %w[complete partial failed].freeze
 
-  def redis_remaining_key
-    "csv_import:#{id}:remaining"
-  end
-
   def progress_percentage
-    return 100 if TERMINAL_STATUSES.include?(status)
-    return 0 if total_rows.nil? || total_rows.zero?
-
-    remaining = Sidekiq.redis { |conn| conn.get(redis_remaining_key) }.to_i
-    ((1.0 - (remaining.to_f / total_rows)) * 100).round
+    CsvImportProgress.new(self).percentage
   end
 
   def finalize_status!
@@ -29,7 +21,7 @@ class UploadedFile < ApplicationRecord
     attrs = { status: new_status }
     attrs[:error_message] = 'No rows were successfully imported' if new_status == :failed
     update!(attrs)
-    Sidekiq.redis { |conn| conn.del(redis_remaining_key) }
+    CsvImportProgress.new(self).cleanup!
   end
 
   def determine_final_status

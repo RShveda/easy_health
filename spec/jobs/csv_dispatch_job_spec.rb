@@ -49,10 +49,10 @@ RSpec.describe CsvDispatchJob do
   it 'sets Redis counter to number of rows' do
     Sidekiq::Testing.fake! do
       described_class.new.perform(uploaded_file.id, tmp_path.to_s, 'members')
-      remaining = Sidekiq.redis { |conn| conn.get("csv_import:#{uploaded_file.id}:remaining") }
+      progress = CsvImportProgress.new(uploaded_file)
+      remaining = Sidekiq.redis { |conn| conn.get(progress.redis_key) }
       expect(remaining.to_i).to eq(3)
-      # Clean up
-      Sidekiq.redis { |conn| conn.del("csv_import:#{uploaded_file.id}:remaining") }
+      progress.cleanup!
     end
   end
 

@@ -29,7 +29,7 @@ class CsvDispatchJob
     return fail_with('No data rows found') if mapped_rows.empty?
 
     @uploaded_file.update!(total_rows: mapped_rows.size)
-    init_redis_counter(mapped_rows.size)
+    CsvImportProgress.new(@uploaded_file).init_counter(mapped_rows.size)
     clear_existing_records(mapped_rows)
     enqueue_row_jobs(mapped_rows)
   end
@@ -46,13 +46,6 @@ class CsvDispatchJob
   def enqueue_row_jobs(mapped_rows)
     mapped_rows.each_with_index do |row_data, index|
       CsvRowJob.perform_async(@uploaded_file.id, row_data.transform_keys(&:to_s), index + 2, @file_type)
-    end
-  end
-
-  def init_redis_counter(count)
-    Sidekiq.redis do |conn|
-      conn.set(@uploaded_file.redis_remaining_key, count)
-      conn.expire(@uploaded_file.redis_remaining_key, 86_400)
     end
   end
 

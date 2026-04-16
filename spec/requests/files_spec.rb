@@ -121,9 +121,8 @@ RSpec.describe 'Files' do
   describe 'GET /files/:id/progress' do
     it 'returns JSON with status and progress for a processing file' do
       uploaded_file = create(:uploaded_file, status: :processing, total_rows: 100)
-      # Simulate Redis counter
-      redis_key = "csv_import:#{uploaded_file.id}:remaining"
-      Sidekiq.redis { |conn| conn.set(redis_key, 50) }
+      progress = CsvImportProgress.new(uploaded_file)
+      progress.init_counter(50)
 
       get progress_file_path(uploaded_file), as: :json
       json = response.parsed_body
@@ -133,8 +132,7 @@ RSpec.describe 'Files' do
       expect(json['progress']).to eq(50)
       expect(json['total_rows']).to eq(100)
 
-      # Clean up
-      Sidekiq.redis { |conn| conn.del(redis_key) }
+      progress.cleanup!
     end
 
     it 'returns 100% progress for a completed file' do

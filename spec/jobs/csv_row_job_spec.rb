@@ -13,13 +13,10 @@ RSpec.describe CsvRowJob do
     }
   end
 
-  before do
-    Sidekiq.redis { |conn| conn.set("csv_import:#{uploaded_file.id}:remaining", 1) }
-  end
+  let(:progress) { CsvImportProgress.new(uploaded_file) }
 
-  after do
-    Sidekiq.redis { |conn| conn.del("csv_import:#{uploaded_file.id}:remaining") }
-  end
+  before { progress.init_counter(1) }
+  after { progress.cleanup! }
 
   it 'persists a valid member row' do
     described_class.new.perform(uploaded_file.id, valid_row_data, 2, 'members')
@@ -39,10 +36,11 @@ RSpec.describe CsvRowJob do
   end
 
   it 'decrements Redis counter' do
-    Sidekiq.redis { |conn| conn.set("csv_import:#{uploaded_file.id}:remaining", 2) }
+    progress.init_counter(2)
     described_class.new.perform(uploaded_file.id, valid_row_data, 2, 'members')
-    remaining = Sidekiq.redis { |conn| conn.get("csv_import:#{uploaded_file.id}:remaining") }
-    expect(remaining.to_i).to eq(1)
+    # After decrement from 2, remaining should be 1; progress = 50%
+    uploaded_file.update!(total_rows: 2)
+    expect(progress.percentage).to eq(50)
   end
 
   context 'with conditions' do
