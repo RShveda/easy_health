@@ -189,25 +189,26 @@
 
 ### 2.1 Background Processing (Sidekiq)
 
-- [ ] `CsvImportJob` — Sidekiq job that wraps `CsvImportService`
-- [ ] Upload controller queues job instead of processing synchronously
-- [ ] Job processes rows in batches (e.g., 50 rows), updates Redis with progress after each batch
-- [ ] `UploadedFile` status transitions: pending → processing → complete/partial/failed
+- [ ] Migration: remove `last_processed_row` from `uploaded_files`
+- [ ] `UploadedFile` model: add `redis_remaining_key`, `progress_percentage`, `finalize_status!`
+- [ ] `CsvDispatchJob` — reads CSV from disk, validates headers, sets Redis counter, clears conditions/medications, enqueues `CsvRowJob` per row, deletes file
+- [ ] `CsvRowJob` — validates single row via contract, persists or records error, DECR Redis counter, finalizes when last
+- [ ] `CsvRowPersistenceService` — extracted from RowPersister, standalone single-row persistence
+- [ ] `FilesController` — save file to disk, enqueue dispatch job, add `progress` JSON endpoint
+- [ ] Routes: add `get :progress` member route
+- [ ] Stimulus `file_progress_controller.js` — polls progress endpoint, updates progress bar
+- [ ] View updates: progress bar for processing files, remove inline `@row_errors` section
 
-### 2.2 Real-Time Progress (ActionCable)
+### 2.2 Progress Tracking (Polling)
 
-- [ ] `UploadProgressChannel` — broadcasts progress updates to the browser
-- [ ] Stimulus controller for progress bar UI (percentage, rows processed / total)
-- [ ] Progress bar appears on upload, updates in real time, disappears on completion
+- [ ] Redis per-file counter (`csv_import:{id}:remaining`) with 24h TTL
+- [ ] Stimulus controller polls `/files/:id/progress` every 2 seconds
+- [ ] Progress bar in files table for processing/pending files
+- [ ] Auto-stops polling on terminal status
 
-### 2.3 Cancel & Resume
+### 2.3 Cancel & Resume (Deferred)
 
-- [ ] Cancel button sets a Redis flag; job checks flag between batches and stops
-- [ ] On cancel: status set to "partial", last_processed_row saved
-- [ ] Resume button on Files tab for partial/failed uploads
-- [ ] Resume triggers new job with `start_row` = last_processed_row + 1
-- [ ] Re-uploading same file name prompts: "Resume from row X" or "Start over"
-- [ ] Original file stored on server (or S3) for resume capability
+> Not compatible with per-row job architecture. May be revisited in a future phase.
 
 ### 2.4 Row-Level Error Log (Extra Credit)
 
