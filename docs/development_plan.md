@@ -237,10 +237,10 @@
 
 ### 2.6 Inline Editing (Extra Credit)
 
-- [ ] Member Detail modal fields become editable
-- [ ] Save button persists changes via PATCH request
-- [ ] Turbo Stream updates the table row after save
-- [ ] Validation errors displayed inline in the modal
+- [x] Member Detail modal fields become editable
+- [x] Save button persists changes via PATCH request
+- [x] Turbo Frame updates modal content after save
+- [x] Validation errors displayed inline in the modal
 
 ### 2.7 Overwrite vs Append (Extra Credit)
 
