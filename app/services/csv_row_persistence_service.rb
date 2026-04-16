@@ -10,7 +10,7 @@ class CsvRowPersistenceService
     when 'conditions' then persist_condition
     when 'medications' then persist_medication
     else
-      { success: false, errors: { base: "Unknown file type: #{@file_type}" } }
+      CsvRowResult.new(success: false, errors: { base: "Unknown file type: #{@file_type}" })
     end
   end
 
@@ -23,9 +23,9 @@ class CsvRowPersistenceService
     member.assign_attributes(db_attrs)
 
     if member.save
-      { success: true }
+      CsvRowResult.new(success: true)
     else
-      { success: false, errors: member.errors.messages.transform_values(&:first) }
+      CsvRowResult.new(success: false, errors: member.errors.messages.transform_values(&:first))
     end
   end
 
@@ -35,7 +35,7 @@ class CsvRowPersistenceService
 
     Condition.create!(member: member, diagnosis: @attrs[:diagnosis],
                       code: @attrs[:code], active: active?(@attrs[:active]))
-    { success: true }
+    CsvRowResult.new(success: true)
   end
 
   def persist_medication
@@ -44,7 +44,7 @@ class CsvRowPersistenceService
 
     Medication.create!(member: member, medication: @attrs[:medication], code: @attrs[:code],
                        dosage: @attrs[:dosage], route: @attrs[:route], frequency: @attrs[:frequency])
-    { success: true }
+    CsvRowResult.new(success: true)
   end
 
   def find_or_initialize_member(dob)
@@ -58,7 +58,7 @@ class CsvRowPersistenceService
     member = Member.find_by(member_id: @attrs[:member_id])
     return member if member
 
-    { success: false, errors: { member_id: "Member ID #{@attrs[:member_id]} does not exist" } }
+    CsvRowResult.new(success: false, errors: { member_id: "Member ID #{@attrs[:member_id]} does not exist" })
   end
 
   def active?(value)

@@ -74,10 +74,10 @@ class CsvImportService
 
   def persist_row(validated_attrs, row_number)
     result = CsvRowPersistenceService.new(@file_type, validated_attrs).call
-    if result[:success]
+    if result.success?
       @result.record_imported!
     else
-      @result.record_rejected!(row_number, result[:errors])
+      @result.record_rejected!(row_number, result.errors)
     end
   end
 

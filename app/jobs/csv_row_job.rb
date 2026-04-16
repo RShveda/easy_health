@@ -26,9 +26,9 @@ class CsvRowJob
 
   def persist_row(validated_attrs, row_number, file_type)
     result = CsvRowPersistenceService.new(file_type, validated_attrs).call
-    return if result[:success]
+    return if result.success?
 
-    record_errors(row_number, result[:errors])
+    record_errors(row_number, result.errors)
   end
 
   def record_errors(row_number, errors_hash)
