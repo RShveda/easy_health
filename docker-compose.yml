@@ -19,6 +19,21 @@ services:
     stdin_open: true
     tty: true
 
+  sidekiq:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bundle exec sidekiq
+    volumes:
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+    depends_on:
+      - db
+      - redis
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/easy_health_development
+      REDIS_URL: redis://redis:6379/0
+
   db:
     image: postgres:17
     environment:
