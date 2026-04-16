@@ -1,0 +1,111 @@
+<%= turbo_frame_tag 'member_detail_content' do %>
+<div id="member-detail-modal" class="p-6">
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="text-lg font-semibold text-gray-900">Edit Member — <%= @member.member_id %></h3>
+    <button type="button" data-action="modal#close" id="close-modal-btn"
+            class="text-gray-400 hover:text-gray-600 text-2xl leading-none cursor-pointer"
+            title="Close">&times;</button>
+  </div>
+
+  <%= form_with model: @member, url: datum_path(@member), method: :patch,
+      data: { turbo_frame: 'member_detail_content' } do |f| %>
+
+    <% if @member.errors.any? %>
+      <div class="mb-4 rounded-md bg-red-50 p-3" id="edit-errors">
+        <ul class="text-sm text-red-800 list-disc list-inside">
+          <% @member.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+      <div>
+        <label class="font-medium text-gray-500">Member ID</label>
+        <p class="text-gray-900"><%= @member.member_id %></p>
+      </div>
+      <div>
+        <label for="member_first_name" class="font-medium text-gray-500">First Name</label>
+        <%= f.text_field :first_name,
+            class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm #{'border-red-500' if @member.errors[:first_name].any?}",
+            id: 'member_first_name' %>
+      </div>
+      <div>
+        <label for="member_last_name" class="font-medium text-gray-500">Last Name</label>
+        <%= f.text_field :last_name,
+            class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm #{'border-red-500' if @member.errors[:last_name].any?}",
+            id: 'member_last_name' %>
+      </div>
+      <div>
+        <label for="member_date_of_birth" class="font-medium text-gray-500">Date of Birth</label>
+        <%= f.date_field :date_of_birth,
+            class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            id: 'member_date_of_birth' %>
+      </div>
+      <div>
+        <label for="member_gender" class="font-medium text-gray-500">Gender</label>
+        <%= f.select :gender, %w[M F U], {},
+            class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            id: 'member_gender' %>
+      </div>
+      <div>
+        <label for="member_language" class="font-medium text-gray-500">Language</label>
+        <%= f.select :language, %w[English Spanish Other], { include_blank: '—' },
+            class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            id: 'member_language' %>
+      </div>
+      <div>
+        <label for="member_phone" class="font-medium text-gray-500">Phone</label>
+        <%= f.text_field :phone,
+            class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm #{'border-red-500' if @member.errors[:phone].any?}",
+            id: 'member_phone' %>
+      </div>
+      <div>
+        <label for="member_email" class="font-medium text-gray-500">Email</label>
+        <%= f.text_field :email,
+            class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            id: 'member_email' %>
+      </div>
+      <div>
+        <label for="member_address_1" class="font-medium text-gray-500">Address 1</label>
+        <%= f.text_field :address_1,
+            class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            id: 'member_address_1' %>
+      </div>
+      <div>
+        <label for="member_address_2" class="font-medium text-gray-500">Address 2</label>
+        <%= f.text_field :address_2,
+            class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            id: 'member_address_2' %>
+      </div>
+      <div>
+        <label for="member_city" class="font-medium text-gray-500">City</label>
+        <%= f.text_field :city,
+            class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            id: 'member_city' %>
+      </div>
+      <div>
+        <label for="member_state" class="font-medium text-gray-500">State</label>
+        <%= f.text_field :state, maxlength: 2,
+            class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            id: 'member_state' %>
+      </div>
+      <div>
+        <label for="member_zip" class="font-medium text-gray-500">Zip</label>
+        <%= f.text_field :zip, maxlength: 5,
+            class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm',
+            id: 'member_zip' %>
+      </div>
+    </div>
+
+    <div class="mt-6 flex justify-end gap-3">
+      <%= link_to 'Cancel', datum_path(@member),
+          data: { turbo_frame: 'member_detail_content' },
+          class: 'inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 cursor-pointer' %>
+      <%= f.submit 'Save',
+          class: 'inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 cursor-pointer' %>
+    </div>
+  <% end %>
+</div>
+<% end %>

@@ -124,5 +124,46 @@ RSpec.describe 'Data' do
       get datum_path(member)
       expect(response.body).to include('No medications found')
     end
+
+    it 'shows edit button' do
+      member = create(:member)
+      get datum_path(member)
+      expect(response.body).to include('Edit')
+    end
+  end
+
+  describe 'GET /data/:id/edit' do
+    it 'returns edit form' do
+      member = create(:member, member_id: 'ABC12345', first_name: 'John')
+      get edit_datum_path(member)
+      expect(response.body).to include('member_first_name')
+      expect(response.body).to include('John')
+    end
+  end
+
+  describe 'PATCH /data/:id' do
+    let(:member) { create(:member, member_id: 'ABC12345', first_name: 'John', last_name: 'Doe') }
+
+    it 'updates member with valid params' do
+      patch datum_path(member), params: { member: { first_name: 'Jonathan' } }
+      expect(response).to have_http_status(:ok)
+      expect(member.reload.first_name).to eq('Jonathan')
+    end
+
+    it 'shows success message after update' do
+      patch datum_path(member), params: { member: { first_name: 'Jonathan' } }
+      expect(response.body).to include('Member updated successfully')
+    end
+
+    it 'returns validation errors for invalid params' do
+      patch datum_path(member), params: { member: { first_name: '' } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('edit-errors')
+    end
+
+    it 'does not allow editing member_id' do
+      patch datum_path(member), params: { member: { member_id: 'HACKED01' } }
+      expect(member.reload.member_id).to eq('ABC12345')
+    end
   end
 end

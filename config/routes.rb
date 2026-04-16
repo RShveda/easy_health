@@ -25,7 +25,7 @@ Rails.application.routes.draw do
       get :progress
     end
   end
-  resources :data, only: %i[index show]
+  resources :data, only: %i[index show edit update]
 
   root 'files#index'
 end

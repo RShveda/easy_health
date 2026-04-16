@@ -2,10 +2,22 @@
 <div id="member-detail-modal" data-controller="modal-tabs" class="p-6">
   <div class="flex items-center justify-between mb-4">
     <h3 class="text-lg font-semibold text-gray-900">Member Detail — <%= @member.member_id %></h3>
-    <button type="button" data-action="modal#close" id="close-modal-btn"
-            class="text-gray-400 hover:text-gray-600 text-2xl leading-none cursor-pointer"
-            title="Close">&times;</button>
+    <div class="flex items-center gap-3">
+      <%= link_to 'Edit', edit_datum_path(@member),
+          data: { turbo_frame: 'member_detail_content' },
+          class: 'inline-flex items-center px-3 py-1.5 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 cursor-pointer',
+          id: 'edit-member-btn' %>
+      <button type="button" data-action="modal#close" id="close-modal-btn"
+              class="text-gray-400 hover:text-gray-600 text-2xl leading-none cursor-pointer"
+              title="Close">&times;</button>
+    </div>
   </div>
+
+  <% if flash[:notice] %>
+    <div class="mb-4 rounded-md bg-green-50 p-3" id="member-update-notice">
+      <p class="text-sm text-green-800"><%= flash[:notice] %></p>
+    </div>
+  <% end %>
 
   <nav class="flex space-x-4 border-b border-gray-200 mb-4" aria-label="Modal tabs">
     <button type="button" data-modal-tabs-target="tab" data-action="modal-tabs#select"
