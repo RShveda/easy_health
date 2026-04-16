@@ -98,21 +98,9 @@ class CsvImportService
   end
 
   def finalize
+    @uploaded_file.update!(total_rows: @result.rows_imported + @result.rows_rejected)
     persist_import_errors
-    status = determine_status
-    attrs = { status: status, total_rows: @result.rows_imported + @result.rows_rejected }
-    attrs[:error_message] = 'No rows were successfully imported' unless @result.rows_imported.positive?
-    @uploaded_file.update!(attrs)
-  end
-
-  def determine_status
-    if @result.rows_imported.zero?
-      :failed
-    elsif @result.rows_rejected.positive?
-      :partial
-    else
-      :complete
-    end
+    @uploaded_file.finalize_status!
   end
 
   def persist_import_errors
