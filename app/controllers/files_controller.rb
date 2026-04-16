@@ -48,17 +48,10 @@ class FilesController < ApplicationController
   end
 
   def validate_headers(file_type)
-    heading_map = CsvFileTypeConfig.heading_map(file_type)
-    content = params[:file].read.force_encoding('UTF-8')
-    params[:file].rewind
-
-    rows = CSV.parse(content, headers: true)
-    missing = heading_map.keys - rows.headers.compact.map(&:strip)
-    return nil if missing.empty?
+    result = CsvHeaderValidator.new(params[:file], file_type).call
+    return nil if result.valid?
 
     'Column headings do not match expected layout'
-  rescue CSV::MalformedCSVError
-    'Invalid CSV file: malformed content'
   end
 
   def dispatch_async(file_type)

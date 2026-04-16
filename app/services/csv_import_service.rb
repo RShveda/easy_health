@@ -19,8 +19,10 @@ class CsvImportService
     @uploaded_file = create_uploaded_file
     return tap_result { fail_with('File must be a CSV') } unless valid_extension?
 
-    rows = parse_csv(read_content)
-    return @result unless @result.success? && valid_headings?(rows)
+    validation = CsvHeaderValidator.new(@file, @file_type).call
+    return tap_result { fail_with(validation.error) } unless validation.valid?
+
+    rows = validation.rows
 
     process_rows(rows, &)
     finalize
@@ -38,27 +40,6 @@ class CsvImportService
   end
 
   def valid_extension? = filename.to_s.downcase.end_with?('.csv')
-
-  def read_content
-    @file.respond_to?(:read) ? @file.read.force_encoding('UTF-8') : File.read(@file.to_s, encoding: 'bom|utf-8')
-  end
-
-  def parse_csv(content)
-    CSV.parse(content, headers: true)
-  rescue CSV::MalformedCSVError => e
-    fail_with("Malformed CSV: #{e.message}")
-    nil
-  end
-
-  def valid_headings?(rows)
-    return false if rows.nil?
-
-    missing = @heading_map.keys - rows.headers.compact.map(&:strip)
-    return true if missing.empty?
-
-    fail_with("Missing required headers: #{missing.join(', ')}")
-    false
-  end
 
   def process_rows(rows, &)
     rows.each_with_index do |row, index|
