@@ -13,7 +13,6 @@ FactoryBot.define do
     trait :partial do
       status { :partial }
       total_rows { 100 }
-      last_processed_row { 50 }
     end
 
     trait :failed do

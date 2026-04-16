@@ -96,7 +96,7 @@ class CsvImportService
       persist(validation.to_h, row_number)
     end
     yield(row_number, @result) if block_given?
-    @uploaded_file.update!(last_processed_row: row_number)
+    # Row tracking handled by Redis counter in async mode
   end
 
   def map_row(row)

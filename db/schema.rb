@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_15_204129) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_16_123756) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -74,7 +74,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_15_204129) do
     t.text "error_message"
     t.string "file_name", null: false
     t.integer "file_type", null: false
-    t.integer "last_processed_row"
     t.integer "status", default: 0, null: false
     t.integer "total_rows"
     t.datetime "updated_at", null: false
