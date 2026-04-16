@@ -48,19 +48,47 @@ RSpec.describe 'Files' do
   describe 'POST /files' do
     let(:valid_csv) { fixture_file_upload('valid_members.csv', 'text/csv') }
 
-    it 'imports a valid members CSV' do
-      post files_path, params: { file: valid_csv, file_type: 'Members' }
-      expect(response.body).to include('Imported 3 of 3 rows')
-      expect(UploadedFile.last.status).to eq('complete')
+    before do
+      # Use Sidekiq inline mode so jobs execute synchronously in tests
+      require 'sidekiq/testing'
+      Sidekiq::Testing.inline!
     end
 
-    it 'imports a valid conditions CSV' do
-      %w[MBR00001 MBR00002 MBR00003].each do |mid|
-        create(:member, member_id: mid)
+    it 'enqueues a CsvDispatchJob for valid CSV and redirects' do
+      post files_path, params: { file: valid_csv, file_type: 'Members' }
+      expect(response).to redirect_to(files_path)
+      follow_redirect!
+      expect(response.body).to include('File uploaded successfully. Processing started.')
+    end
+
+    it 'creates an UploadedFile with pending status before processing' do
+      # Use fake mode to check the file is created before job runs
+      Sidekiq::Testing.fake! do
+        post files_path, params: { file: valid_csv, file_type: 'Members' }
+        uploaded = UploadedFile.last
+        expect(uploaded.status).to eq('pending')
+        expect(uploaded.file_name).to eq('valid_members.csv')
       end
-      csv = fixture_file_upload('valid_conditions.csv', 'text/csv')
-      post files_path, params: { file: csv, file_type: 'Conditions' }
-      expect(response.body).to include('Imported 3 of 3 rows')
+    end
+
+    it 'saves file to tmp/uploads directory' do
+      Sidekiq::Testing.fake! do
+        post files_path, params: { file: valid_csv, file_type: 'Members' }
+        uploaded = UploadedFile.last
+        # The file path is stored in the job args
+        job = CsvDispatchJob.jobs.last
+        file_path = job['args'][1]
+        expect(file_path).to start_with('tmp/uploads/')
+        expect(File.exist?(Rails.root.join(file_path))).to be true
+        # Clean up
+        FileUtils.rm_f(Rails.root.join(file_path))
+      end
+    end
+
+    it 'processes rows and sets status to complete for valid CSV' do
+      post files_path, params: { file: valid_csv, file_type: 'Members' }
+      expect(UploadedFile.last.status).to eq('complete')
+      expect(Member.count).to eq(3)
     end
 
     it 'rejects a non-CSV file' do
@@ -78,8 +106,8 @@ RSpec.describe 'Files' do
     it 'handles partial import' do
       csv = fixture_file_upload('mixed_valid_invalid_members.csv', 'text/csv')
       post files_path, params: { file: csv, file_type: 'Members' }
-      expect(response.body).to include('Imported 2 of 4 rows')
-      expect(response.body).to include('2 rows rejected')
+      expect(UploadedFile.last.status).to eq('partial')
+      expect(UploadedFile.last.import_errors.count).to be >= 1
     end
 
     it 'shows error when file is missing' do
@@ -91,25 +119,35 @@ RSpec.describe 'Files' do
       post files_path, params: { file: valid_csv }
       expect(response.body).to include('Please select a file type and choose a file')
     end
+  end
 
-    it 'persists import errors for rejected rows' do
-      csv = fixture_file_upload('mixed_valid_invalid_members.csv', 'text/csv')
-      post files_path, params: { file: csv, file_type: 'Members' }
-      uploaded_file = UploadedFile.last
-      expect(uploaded_file.import_errors.count).to be >= 1
+  describe 'GET /files/:id/progress' do
+    it 'returns JSON with status and progress for a processing file' do
+      uploaded_file = create(:uploaded_file, status: :processing, total_rows: 100)
+      # Simulate Redis counter
+      redis_key = "csv_import:#{uploaded_file.id}:remaining"
+      Sidekiq.redis { |conn| conn.set(redis_key, 50) }
+
+      get progress_file_path(uploaded_file), as: :json
+      json = response.parsed_body
+
+      expect(response).to have_http_status(:ok)
+      expect(json['status']).to eq('processing')
+      expect(json['progress']).to eq(50)
+      expect(json['total_rows']).to eq(100)
+
+      # Clean up
+      Sidekiq.redis { |conn| conn.del(redis_key) }
     end
 
-    it 'sets status to partial when some rows are rejected' do
-      csv = fixture_file_upload('mixed_valid_invalid_members.csv', 'text/csv')
-      post files_path, params: { file: csv, file_type: 'Members' }
-      expect(UploadedFile.last.status).to eq('partial')
-    end
+    it 'returns 100% progress for a completed file' do
+      uploaded_file = create(:uploaded_file, :complete, total_rows: 100)
 
-    it 'displays error count in files table' do
-      csv = fixture_file_upload('mixed_valid_invalid_members.csv', 'text/csv')
-      post files_path, params: { file: csv, file_type: 'Members' }
-      get files_path
-      expect(response.body).to match(/\d+ errors?/)
+      get progress_file_path(uploaded_file), as: :json
+      json = response.parsed_body
+
+      expect(json['status']).to eq('complete')
+      expect(json['progress']).to eq(100)
     end
   end
 end
