@@ -20,7 +20,11 @@ Rails.application.routes.draw do
   end
   mount Sidekiq::Web => '/sidekiq'
 
-  resources :files, only: %i[index create]
+  resources :files, only: %i[index create] do
+    member do
+      get :progress
+    end
+  end
   resources :data, only: %i[index show]
 
   root 'files#index'
