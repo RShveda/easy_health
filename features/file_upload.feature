@@ -15,7 +15,7 @@ Feature: File Upload
     When I visit the Files tab
     And I select "Members" as the file type
     And I upload the file "valid_members.csv"
-    Then I should see "Imported 3 of 3 rows"
+    Then I should see "File uploaded successfully. Processing started."
     And the uploaded files table should show "valid_members.csv" with status "complete"
 
   Scenario: Successfully upload a valid Conditions CSV
@@ -23,14 +23,16 @@ Feature: File Upload
     When I visit the Files tab
     And I select "Conditions" as the file type
     And I upload the file "valid_conditions.csv"
-    Then I should see "Imported 3 of 3 rows"
+    Then I should see "File uploaded successfully. Processing started."
+    And the uploaded files table should show "valid_conditions.csv" with status "complete"
 
   Scenario: Successfully upload a valid Medications CSV
     Given members exist in the database
     When I visit the Files tab
     And I select "Medications" as the file type
     And I upload the file "valid_medications.csv"
-    Then I should see "Imported 3 of 3 rows"
+    Then I should see "File uploaded successfully. Processing started."
+    And the uploaded files table should show "valid_medications.csv" with status "complete"
 
   # FR-UPL-03
   Scenario: Reject a non-CSV file
@@ -51,13 +53,13 @@ Feature: File Upload
     When I visit the Files tab
     And I select "Members" as the file type
     And I upload the file "mixed_valid_invalid_members.csv"
-    Then I should see "Imported 2 of 4 rows. 2 rows rejected."
-    And I should see a list of rejected rows with row numbers and reasons
+    Then I should see "File uploaded successfully. Processing started."
+    And the uploaded files table should show "mixed_valid_invalid_members.csv" with status "partial"
 
   # FR-REF-01, FR-REF-02, FR-REF-03
   Scenario: Reject conditions for non-existent members
     When I visit the Files tab
     And I select "Conditions" as the file type
     And I upload the file "conditions_missing_members.csv"
-    Then I should see "does not exist"
-    And the rejected rows should include the non-existent Member ID
+    Then I should see "File uploaded successfully. Processing started."
+    And the uploaded files table should show "conditions_missing_members.csv" with status "failed"

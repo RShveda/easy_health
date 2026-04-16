@@ -27,7 +27,7 @@ Feature: Import Error Log
     When I visit the Files tab
     And I select "Members" as the file type
     And I upload the file "mixed_valid_invalid_members.csv"
-    Then I should see "Imported 2 of 4 rows. 2 rows rejected."
+    Then I should see "File uploaded successfully. Processing started."
     When I visit the Files tab
     And I click the error details for "mixed_valid_invalid_members.csv"
     Then I should see import errors for the rejected rows

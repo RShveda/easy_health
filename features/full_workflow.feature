@@ -8,17 +8,17 @@ Feature: Full Workflow Integration
     When I visit the Files tab
     And I select "Members" as the file type
     And I upload the file "valid_members.csv"
-    Then I should see "Imported 3 of 3 rows"
+    Then I should see "File uploaded successfully. Processing started."
 
     # Upload conditions (references existing members)
     When I select "Conditions" as the file type
     And I upload the file "valid_conditions.csv"
-    Then I should see "Imported 3 of 3 rows"
+    Then I should see "File uploaded successfully. Processing started."
 
     # Upload medications (references existing members)
     When I select "Medications" as the file type
     And I upload the file "valid_medications.csv"
-    Then I should see "Imported 3 of 3 rows"
+    Then I should see "File uploaded successfully. Processing started."
 
     # Verify Files tab shows all uploads
     Then the uploaded files table should show 3 files
