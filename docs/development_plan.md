@@ -210,6 +210,16 @@
 
 > Not compatible with per-row job architecture. May be revisited in a future phase.
 
+### 2.3.1 Architecture Refactoring (SOLID)
+
+- [x] `CsvFileTypeConfig` — extract HEADING_MAP, CONTRACT_MAP, type validation from CsvImportService
+- [x] `CsvHeaderValidator` — single CSV parse + header validation service (was duplicated 3x)
+- [x] Consolidate persistence: delete `RowPersister` module, use `CsvRowPersistenceService` everywhere
+- [x] `CsvRowResult` — value object replacing raw hashes for persistence results
+- [x] `CsvImportProgress` — extract Redis counter logic from UploadedFile model
+- [x] Unify status determination in `UploadedFile#finalize_status!`
+- [x] Remove backward-compat aliases, final cleanup
+
 ### 2.4 Row-Level Error Log (Extra Credit)
 
 - [x] `ImportError` model — uploaded_file_id, row_number, field_name, error_message
