@@ -41,7 +41,7 @@ gem 'thruster', require: false
 gem 'sidekiq', '~> 8.1'
 
 # Pagination
-gem 'pagy', '~> 9.3'
+gem 'pagy', '~> 43.5'
 
 # CSV parsing (removed from Ruby default gems in 3.4)
 gem 'csv'
